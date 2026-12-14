@@ -13,7 +13,7 @@ The build is six epics, each a working slice you can run and check before the ne
 | 3. Match engine | Server-side physics, swing, scoring, serve rules and game over | 2 | 7 |
 | 4. React client | All nine screens, keyboard and touch controls, canvas rendering with the art | 1 (lobby screens), 2 (invite screens), 3 (game view) | 9 |
 | 5. Reconnect and edge cases | Session resume, disconnects, duplicate sessions, input limits, restart message | 3 and 4 | 5 |
-| 6. Azure deployment and CI/CD | Docker image, Terraform, GitHub Actions, budget alert, deployment checks | 3 (can start earlier) | 7, plus 1 only if needed |
+| 6. Azure deployment and CI/CD | Docker image, Terraform, GitHub Actions, budget alert, deployment checks | 3 (6.1 can be tried locally earlier; the rest after the game is playable locally) | 7, plus 1 only if needed |
 
 Epics 1 to 3 build the server and can be tested with a small script and no screens. Epic 4 starts once Epic 1 works, so the lobby screens can be built while the match engine is still in progress; the invite screens need Epic 2 and the match view needs Epic 3.
 
@@ -27,6 +27,22 @@ A story is done when:
 - `ruff` passes on the server code and the server tests pass with `pytest` and the client tests with Vitest
 - the doc's message protocol table still matches the code
 - anything left undone is written down as a new story, not left in a comment
+
+## Local first
+
+Everything is built and checked on your own machine before anything touches Azure. Epics 1 to 5, and story 6.1 (the container), need no Azure account. The Azure work (6.0 and 6.2 to 6.6) starts only when the game is playable locally.
+
+How to run it locally:
+
+- Server: start Uvicorn from the `server` folder on port 8000, with the allowed-origins setting (story 1.6) including `http://localhost:5173`.
+- Client: `npm run dev` in the `client` folder opens `http://localhost:5173`, with `VITE_WS_URL` set to `ws://localhost:8000/ws`. Locally it is plain `ws://`, because there is no certificate.
+- Two players: open two separate browser tabs or windows. Do not duplicate a tab, because that copies the stored session and the server would replace one of them with `session_replaced`.
+- Automated checks: `pytest` for the server and `npm test` (Vitest) for the client. Scripts that play a match, such as the smoke test in story 6.6, take the server address as a setting, so they run against `http://localhost` first.
+- Container: story 6.1 builds and runs the image locally with `docker run`.
+
+Checkpoint, "playable locally": Epics 1 to 5 are done, two browsers play a full match, a dropped connection resumes, and the input limits work. Only then start 6.0.
+
+What can only be checked on Azure: scale to zero and the cold-start wake time, whether an open socket keeps the replica awake, a browser on the Static Web Apps address reaching the `wss://` address with the origin check on, OIDC sign-in, the Terraform apply and the pipeline, the free-tier usage and budget alert, CPU limits at 0.25 vCPU (local numbers will differ), and the final connection cap.
 
 Story format: **As a** player, **I want** something, **so that** a reason. Criteria use Given / When / Then. Messages named in the criteria are those in the Message protocol section of the solution design.
 
@@ -383,7 +399,7 @@ Goal: pushing to the main branch updates the live game, and everything stays ins
 
 ### 6.0 Accounts and sign-in setup
 
-**As the** owner, **I want** the accounts and sign-ins set up once, **so that** the pipeline can deploy without any stored passwords. This is a prerequisite for 6.2 and 6.4 and can be done early.
+**As the** owner, **I want** the accounts and sign-ins set up once, **so that** the pipeline can deploy without any stored passwords. This is a prerequisite for 6.2 and 6.4. Do it once the game is playable locally (see Local first).
 
 - Given an Azure subscription on the free tier, then a resource group for the game exists, and the budget in 6.5 can be attached to it.
 - Given an app registration in Microsoft Entra with a federated credential for this GitHub repository (main branch and pull requests), then GitHub Actions can sign in to Azure by OIDC, and the app has only the roles it needs on that resource group.
@@ -441,6 +457,7 @@ Goal: pushing to the main branch updates the live game, and everything stays ins
 
 - Given a socket is held open for about 10 minutes with no other traffic, then the replica count stays at 1. If it drops to 0, the fix is decided then (one candidate: a client `GET /health` about every 20 seconds).
 - Given a browser on the Static Web Apps address, then it can open the `wss://` connection to the Container App with the origin check on. If it cannot, the fallback is serving the client from the container.
+- The smoke, load and latency scripts take the server address as a setting, so they are written and run against a local server first (the latency check needs no Azure) and then run again against the live server. The checks above that need Azure wait for the deployment.
 - Given a smoke-test script, when it runs against the live server, then two test clients join, invite, accept and play one point, and the script exits with success.
 - Given the container has scaled to zero, when a player visits and presses Join, then the Connecting screen appears and the game loads once the server is awake; the observed wake time is written down.
 - Given a load-test script that runs 10 simulated matches (20 clients) for 5 minutes against the live server, then the replica's CPU stays under about 70% and `state` messages keep arriving about every 33 ms. The connection cap from story 5.4 is set from this result, and lowered if the test fails.

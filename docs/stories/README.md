@@ -2,6 +2,8 @@
 
 One file per story, with the acceptance criteria, background and steps as checkboxes. Tick a story here when its file says it is done. Stories and criteria are in the [Development Plan](../Ping%20Pong%202%20Development%20Plan.md). The steps for later stories were written ahead of time, so adjust them when you reach the story.
 
+Local first: Epics 1 to 5 and story 6.1 are built and checked on your machine. Azure work starts at 6.0, after the "playable locally" checkpoint described in the Development Plan.
+
 
 ## Epic 1: Server foundation and lobby
 

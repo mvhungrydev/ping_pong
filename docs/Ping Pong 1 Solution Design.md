@@ -1,6 +1,6 @@
 # Multiplayer Ping Pong: Solution Design
 
-Dec 12, 2026 · @Mike
+Dec 12, 2026 (updated Dec 13, 2026) · @Mike
 
 ## Overview and goals
 

@@ -1,6 +1,6 @@
 # Multiplayer Ping Pong: Development Plan
 
-Dec 12, 2026 · @Mike
+Dec 12, 2026 (updated Dec 13, 2026) · @Mike
 
 The build is six epics, each a working slice you can run and check before the next starts. Every story below has acceptance criteria written so it can be tested.
 
@@ -15,7 +15,7 @@ The build is six epics, each a working slice you can run and check before the ne
 | 5. Reconnect and edge cases | Session resume, disconnects, duplicate sessions, input limits, restart message | 3 and 4 | 5 |
 | 6. Azure deployment and CI/CD | Docker image, Terraform, GitHub Actions, budget alert, deployment checks | 3 (can start earlier) | 7, plus 1 only if needed |
 
-Epics 1 to 3 build the server and can be tested with a small script and no screens. Epic 4 starts once Epic 1 works, so the lobby screens can be built while the match engine is still in progress.
+Epics 1 to 3 build the server and can be tested with a small script and no screens. Epic 4 starts once Epic 1 works, so the lobby screens can be built while the match engine is still in progress; the invite screens need Epic 2 and the match view needs Epic 3.
 
 ## Working agreements
 

@@ -1,6 +1,6 @@
 # Multiplayer Ping Pong: UI Specification
 
-Dec 12, 2026 · @Mike
+Dec 12, 2026 (updated Dec 13, 2026) · @Mike
 
 This is what a developer needs to build the nine screens exactly as mocked up: the named values, the parts of each screen and their states, the text, the images and the motion. The mockups, the swing clip and the asset previews show how it should look; this doc gives the numbers and rules behind them.
 

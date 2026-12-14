@@ -1,6 +1,6 @@
 # Multiplayer Ping Pong: Physics Specification
 
-Dec 12, 2026 · @Mike
+Dec 12, 2026 (updated Dec 13, 2026) · @Mike
 
 The server simulates a flat 2D ball and two paddles at 60 steps per second. This spec gives the rules and formulas exactly, so the physics module can be written and tested without a network. Every value here is decided, except the table size, which is a working value. All of them can still be tuned in playtesting, and they are all listed, with the same status, in the solution design's Game spec values table.
 

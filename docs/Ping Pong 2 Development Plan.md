@@ -19,7 +19,7 @@ Epics 1 to 3 build the server and can be tested with a small script and no scree
 
 ## Working agreements
 
-Every story is built in small steps, test first (Red, Green, Refactor). Before any code, we agree what the step does and why. You write the code for the step and run the test; code is produced for you only when you ask for it. No story is generated in one piece.
+Every story is built in small steps, test first (Red, Green, Refactor). Before any code, we agree what the step does and why. You write the code for the step and run the test; code is produced for you only when you ask for it. No story is generated in one piece. When we start a story it gets its own file in `stories/` with background, steps and checkboxes, and `stories/README.md` tracks progress across all stories.
 
 A story is done when:
 
@@ -42,6 +42,7 @@ Goal: players can connect, pick a name and color, and see each other online. Che
 - Given the repo, when I run `pytest`, then at least one test runs and passes.
 - Given the repo, when I run `ruff check`, then it reports no errors.
 - The layout separates the web layer, the lobby, the match code and the pure physics module, so physics can be tested without a server. It lives in one repository with server, client, infra and .github/workflows folders.
+- Steps and checklist: [stories/1.1-project-skeleton.md](stories/1.1-project-skeleton.md).
 
 ### 1.2 WebSocket endpoint and message models
 

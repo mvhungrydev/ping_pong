@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Opponent reconnecting</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Inter',system-ui,sans-serif}
+</style>
+</helmet>
+<div style="width:960px;height:680px;box-sizing:border-box;position:relative;overflow:hidden;background:radial-gradient(ellipse at 38% 50%,#2A3445 0%,#121821 55%,#0B0E13 100%);color:#E8ECF1">
+<div style="position:absolute;left:110px;top:46px"><svg width="408" height="588" viewBox="-20 -20 340 490" style="filter:drop-shadow(0 28px 30px rgba(0,0,0,.65))" role="img" aria-label="Table tennis table, you at the bottom in red, opponent at the top in black">
+<defs>
+<radialGradient id="felt" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#3482E6"/><stop offset=".6" stop-color="#2160BE"/><stop offset="1" stop-color="#153F8A"/></radialGradient>
+<radialGradient id="ball" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D3D9E2"/></radialGradient>
+<linearGradient id="wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D2A667"/><stop offset="1" stop-color="#8C5F2F"/></linearGradient>
+<linearGradient id="rubR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E24A4A"/><stop offset="1" stop-color="#A81F1F"/></linearGradient>
+<linearGradient id="rubK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3A3E"/><stop offset="1" stop-color="#111113"/></linearGradient>
+<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+</defs>
+<rect x="0" y="0" width="300" height="450" rx="8" fill="url(#felt)" stroke="#0D2A5C" stroke-width="5"/>
+<rect x="9" y="9" width="282" height="432" fill="none" stroke="#fff" stroke-opacity=".92" stroke-width="3"/>
+<line x1="150" y1="9" x2="150" y2="441" stroke="#fff" stroke-opacity=".8" stroke-width="1.5"/>
+<rect x="-6" y="219" width="312" height="14" fill="#0A1020" fill-opacity=".4"/>
+<line x1="-6" y1="220" x2="306" y2="220" stroke="#fff" stroke-width="2.5"/>
+<rect x="-16" y="213" width="10" height="26" rx="3" fill="#2B313B"/>
+<rect x="306" y="213" width="10" height="26" rx="3" fill="#2B313B"/>
+<ellipse cx="212" cy="311" rx="7.5" ry="4.5" fill="#000" fill-opacity=".45" filter="url(#soft)"/>
+<circle cx="205" cy="300" r="7.5" fill="url(#ball)"/>
+<image href="./assets/paddle-black.png" x="95" y="-16" width="50" height="75" transform="rotate(180 120 21.5)"/>
+<image href="./assets/paddle-red.png" x="145" y="381" width="50" height="75"/>
+</svg></div>
+<div style="position:absolute;left:600px;top:0;width:320px;height:680px;display:flex;flex-direction:column;justify-content:center;gap:16px">
+<div style="display:flex;align-items:center;gap:8px;font-size:14px;color:#A9B4C4"><svg width="20" height="20" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#F4F6FA"/></svg>First to 11, win by 2</div>
+<div style="box-sizing:border-box;padding:20px 22px;border-radius:16px;background:#161D28;border:1px solid #263041;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;align-items:center;gap:12px"><span style="width:30px;height:30px;border-radius:50%;background:#1E1E21;border:2px solid #6B7686;box-sizing:border-box"></span><span style="flex:1;font-size:17px;font-weight:600">Theo</span><span style="font-size:44px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums">5</span></div>
+<div style="height:1px;background:#263041"></div>
+<div style="display:flex;align-items:center;gap:12px"><span style="width:30px;height:30px;border-radius:50%;background:#D32F2F;border:2px solid #fff;box-sizing:border-box"></span><span style="flex:1;font-size:17px;font-weight:600">Maya <span style="font-weight:400;color:#A9B4C4;font-size:14px">(you)</span></span><span style="font-size:44px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums">7</span></div>
+</div>
+<div style="font-size:14px;color:#A9B4C4">Your serve</div>
+<div style="display:flex;align-items:center;gap:10px;font-size:13px;color:#8996A8"><span style="min-width:30px;height:26px;box-sizing:border-box;border-radius:6px;border:1px solid #4A5668;background:#222B39;display:flex;align-items:center;justify-content:center">&#8592;</span><span style="min-width:30px;height:26px;box-sizing:border-box;border-radius:6px;border:1px solid #4A5668;background:#222B39;display:flex;align-items:center;justify-content:center">&#8594;</span><span>move</span><span style="min-width:56px;height:26px;box-sizing:border-box;border-radius:6px;border:1px solid #4A5668;background:#222B39;display:flex;align-items:center;justify-content:center;margin-left:8px">Space</span><span>swing</span></div>
+</div>
+<div style="position:absolute;left:0;top:0;width:960px;height:680px;background:rgba(7,9,13,.72)"></div>
+<div role="dialog" aria-label="Opponent reconnecting" style="position:absolute;left:280px;top:210px;width:400px;box-sizing:border-box;padding:32px;border-radius:20px;background:#1A2230;border:1px solid #33425A;box-shadow:0 30px 70px rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center">
+<svg width="52" height="52" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="22" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="5"/><path d="M28 6a22 22 0 0 1 22 22" fill="none" stroke="#F5B942" stroke-width="5" stroke-linecap="round"/></svg>
+<div style="display:flex;flex-direction:column;gap:8px"><h2 style="margin:0;font-size:24px;font-weight:600">Theo lost connection</h2><p style="margin:0;font-size:15px;line-height:1.5;color:#A9B4C4">The match is paused. If Theo is not back in 7 seconds, you win by forfeit.</p></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":960,"height":680}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

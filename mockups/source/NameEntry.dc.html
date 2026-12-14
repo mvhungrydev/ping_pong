@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Name and paddle color</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Inter',system-ui,sans-serif}
+</style>
+</helmet>
+<div style="width:960px;height:680px;box-sizing:border-box;position:relative;overflow:hidden;background:radial-gradient(ellipse at 74% 50%,#2A3445 0%,#121821 55%,#0B0E13 100%);color:#E8ECF1;display:flex;flex-direction:row">
+<div style="width:520px;box-sizing:border-box;padding:28px 32px 28px 56px;display:flex;flex-direction:column;justify-content:space-between">
+<div style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600">
+<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#F4F6FA"/><circle cx="8" cy="8" r="3" fill="#fff" fill-opacity=".7"/></svg>
+<span>Table Tennis Online</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;flex-direction:column;gap:10px">
+<h1 style="margin:0;font-size:36px;font-weight:600;letter-spacing:-.4px;line-height:1.15">Pick a name and a paddle</h1>
+<p style="margin:0;font-size:16px;line-height:1.5;color:#A9B4C4">No account needed. Players online can see your name and invite you to a match.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<label for="player-name" style="font-size:14px;font-weight:600">Your name</label>
+<input id="player-name" type="text" value="Maya" style="box-sizing:border-box;width:100%;height:48px;padding:0 14px;border-radius:10px;border:2px solid #5B9BFF;background:#0F141B;color:#E8ECF1;font-family:inherit;font-size:16px">
+<span style="font-size:13px;color:#A9B4C4">Names must be unique among players online.</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<span style="font-size:14px;font-weight:600">Paddle color</span>
+<div style="display:flex;gap:14px;align-items:center">
+<button type="button" aria-label="Red paddle, selected" style="width:46px;height:46px;border-radius:50%;background:#D32F2F;border:3px solid #fff;box-shadow:0 0 0 3px rgba(91,155,255,.6);display:flex;align-items:center;justify-content:center;padding:0"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<button type="button" aria-label="Black paddle" style="width:46px;height:46px;border-radius:50%;background:#1E1E21;border:2px solid #6B7686;padding:0"></button>
+<button type="button" aria-label="Green paddle" style="width:46px;height:46px;border-radius:50%;background:#2E9E55;border:2px solid rgba(255,255,255,.25);padding:0"></button>
+<button type="button" aria-label="Purple paddle" style="width:46px;height:46px;border-radius:50%;background:#8E5BD9;border:2px solid rgba(255,255,255,.25);padding:0"></button>
+<button type="button" aria-label="Orange paddle" style="width:46px;height:46px;border-radius:50%;background:#F08A24;border:2px solid rgba(255,255,255,.25);padding:0"></button>
+<button type="button" aria-label="Pink paddle" style="width:46px;height:46px;border-radius:50%;background:#E8579B;border:2px solid rgba(255,255,255,.25);padding:0"></button>
+</div>
+<span style="font-size:13px;color:#A9B4C4">Selected: red. If your opponent picks the same color, your own paddle is outlined.</span>
+</div>
+<div>
+<button type="button" style="height:52px;padding:0 32px;border-radius:12px;border:0;background:#2563EB;color:#fff;font-family:inherit;font-size:16px;font-weight:600">Join lobby</button>
+</div>
+</div>
+<div style="font-size:13px;color:#8996A8">Controls: left and right arrows to move, space to swing.</div>
+</div>
+<div style="width:440px;display:flex;align-items:center;justify-content:center">
+<svg width="320" height="462" viewBox="-20 -20 340 490" style="filter:drop-shadow(0 28px 30px rgba(0,0,0,.65))" role="img" aria-label="Top-down view of a blue table tennis table with a net, a ball and two paddles">
+<defs>
+<radialGradient id="felt" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#3482E6"/><stop offset=".6" stop-color="#2160BE"/><stop offset="1" stop-color="#153F8A"/></radialGradient>
+<radialGradient id="ball" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D3D9E2"/></radialGradient>
+<linearGradient id="wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D2A667"/><stop offset="1" stop-color="#8C5F2F"/></linearGradient>
+<linearGradient id="rubR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E24A4A"/><stop offset="1" stop-color="#A81F1F"/></linearGradient>
+<linearGradient id="rubK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3A3E"/><stop offset="1" stop-color="#111113"/></linearGradient>
+<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+</defs>
+<rect x="0" y="0" width="300" height="450" rx="8" fill="url(#felt)" stroke="#0D2A5C" stroke-width="5"/>
+<rect x="9" y="9" width="282" height="432" fill="none" stroke="#fff" stroke-opacity=".92" stroke-width="3"/>
+<line x1="150" y1="9" x2="150" y2="441" stroke="#fff" stroke-opacity=".8" stroke-width="1.5"/>
+<rect x="-6" y="219" width="312" height="14" fill="#0A1020" fill-opacity=".4"/>
+<line x1="-6" y1="220" x2="306" y2="220" stroke="#fff" stroke-width="2.5"/>
+<rect x="-16" y="213" width="10" height="26" rx="3" fill="#2B313B"/>
+<rect x="306" y="213" width="10" height="26" rx="3" fill="#2B313B"/>
+<ellipse cx="157" cy="308" rx="7.5" ry="4.5" fill="#000" fill-opacity=".45" filter="url(#soft)"/>
+<circle cx="150" cy="297" r="7.5" fill="url(#ball)"/>
+<image href="./assets/paddle-black.png" x="125" y="-16" width="50" height="75" transform="rotate(180 150 21.5)"/>
+<image href="./assets/paddle-red.png" x="125" y="381" width="50" height="75"/>
+</svg>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":960,"height":680}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

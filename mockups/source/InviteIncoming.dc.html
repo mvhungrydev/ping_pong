@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Incoming invite</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Inter',system-ui,sans-serif}
+</style>
+</helmet>
+<div style="width:960px;height:680px;box-sizing:border-box;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 20%,#222C3B 0%,#121821 55%,#0B0E13 100%);color:#E8ECF1">
+<div style="padding:28px 32px;display:flex;flex-direction:column;gap:26px">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<div style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600">
+<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#F4F6FA"/><circle cx="8" cy="8" r="3" fill="#fff" fill-opacity=".7"/></svg>
+<span>Table Tennis Online</span>
+</div>
+<div style="display:flex;align-items:center;gap:10px;padding:6px 14px 6px 8px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font-size:14px">
+<span style="width:24px;height:24px;border-radius:50%;background:#D32F2F;border:2px solid #fff;box-sizing:border-box"></span>
+<span>Maya</span>
+</div>
+</div>
+<h1 style="margin:0;font-size:32px;font-weight:600;letter-spacing:-.3px">Lobby</h1>
+<div style="display:flex;flex-direction:column;gap:8px;width:612px">
+<div style="height:64px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;gap:14px;border-radius:14px;background:#1A2230;border:1px solid #3B6FD8">
+<span style="width:36px;height:36px;border-radius:50%;background:#D32F2F;border:2px solid #fff;box-sizing:border-box"></span>
+<span style="font-size:16px;font-weight:600">Maya <span style="font-weight:400;color:#A9B4C4">(you)</span></span>
+</div>
+<div style="height:64px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;gap:14px;border-radius:14px;background:#161D28;border:1px solid #263041">
+<span style="width:36px;height:36px;border-radius:50%;background:#1E1E21;border:2px solid #6B7686;box-sizing:border-box"></span>
+<span style="font-size:16px;font-weight:600">Theo</span>
+</div>
+<div style="height:64px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;gap:14px;border-radius:14px;background:#161D28;border:1px solid #263041">
+<span style="width:36px;height:36px;border-radius:50%;background:#2E9E55;border:2px solid rgba(255,255,255,.25);box-sizing:border-box"></span>
+<span style="font-size:16px;font-weight:600">Priya</span>
+</div>
+</div>
+</div>
+<div style="position:absolute;left:0;top:0;width:960px;height:680px;background:rgba(7,9,13,.74)"></div>
+<div role="dialog" aria-label="Incoming invite" style="position:absolute;left:280px;top:150px;width:400px;box-sizing:border-box;padding:32px;border-radius:20px;background:#1A2230;border:1px solid #33425A;box-shadow:0 30px 70px rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center">
+<div style="width:76px;height:76px;border-radius:50%;background:conic-gradient(#5B9BFF 0deg 288deg,rgba(255,255,255,.14) 288deg 360deg);display:flex;align-items:center;justify-content:center">
+<div style="width:62px;height:62px;border-radius:50%;background:#1A2230;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-size:24px;font-weight:700;line-height:1">12</span><span style="font-size:11px;color:#A9B4C4">sec</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<h2 style="margin:0;font-size:24px;font-weight:600;letter-spacing:-.2px">Theo wants to play</h2>
+<p style="margin:0;font-size:15px;line-height:1.5;color:#A9B4C4">First to 11 points, win by 2. The invite expires when the timer runs out.</p>
+</div>
+<div style="display:flex;gap:12px;width:100%">
+<button type="button" style="flex:1;height:50px;border-radius:12px;border:1px solid #4A5668;background:transparent;color:#E8ECF1;font-family:inherit;font-size:16px;font-weight:600">Decline</button>
+<button type="button" style="flex:1;height:50px;border-radius:12px;border:0;background:#2563EB;color:#fff;font-family:inherit;font-size:16px;font-weight:600">Accept</button>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":960,"height":680}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lobby</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Inter',system-ui,sans-serif}
+</style>
+</helmet>
+<div style="width:960px;height:680px;box-sizing:border-box;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 20%,#222C3B 0%,#121821 55%,#0B0E13 100%);color:#E8ECF1;padding:28px 32px;display:flex;flex-direction:column;gap:26px">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<div style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600">
+<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#F4F6FA"/><circle cx="8" cy="8" r="3" fill="#fff" fill-opacity=".7"/></svg>
+<span>Table Tennis Online</span>
+</div>
+<div style="display:flex;align-items:center;gap:14px">
+<div style="display:flex;align-items:center;gap:10px;padding:6px 14px 6px 8px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font-size:14px">
+<span style="width:24px;height:24px;border-radius:50%;background:#D32F2F;border:2px solid #fff;box-sizing:border-box"></span>
+<span>Maya</span>
+</div>
+<button type="button" style="height:36px;padding:0 16px;border-radius:10px;border:1px solid #3A4656;background:transparent;color:#D5DCE6;font-family:inherit;font-size:14px">Leave</button>
+</div>
+</div>
+<div style="display:flex;gap:24px;align-items:flex-start">
+<div style="width:612px;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;flex-direction:column;gap:6px">
+<h1 style="margin:0;font-size:32px;font-weight:600;letter-spacing:-.3px">Lobby</h1>
+<div style="display:flex;align-items:center;gap:8px;font-size:15px;color:#A9B4C4"><span style="width:8px;height:8px;border-radius:50%;background:#3FB950"></span><span>5 players online</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="height:64px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;gap:14px;border-radius:14px;background:#1A2230;border:1px solid #3B6FD8">
+<span style="width:36px;height:36px;border-radius:50%;background:#D32F2F;border:2px solid #fff;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600">M</span>
+<div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:600">Maya <span style="font-weight:400;color:#A9B4C4">(you)</span></span><span style="display:flex;align-items:center;gap:6px;font-size:13px;color:#A9B4C4"><span style="width:8px;height:8px;border-radius:50%;background:#3FB950"></span>Available</span></div>
+</div>
+<div style="height:64px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;gap:14px;border-radius:14px;background:#161D28;border:1px solid #263041">
+<span style="width:36px;height:36px;border-radius:50%;background:#1E1E21;border:2px solid #6B7686;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600">T</span>
+<div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:600">Theo</span><span style="display:flex;align-items:center;gap:6px;font-size:13px;color:#A9B4C4"><span style="width:8px;height:8px;border-radius:50%;background:#3FB950"></span>Available</span></div>
+<button type="button" style="height:40px;padding:0 22px;border-radius:10px;border:0;background:#2563EB;color:#fff;font-family:inherit;font-size:14px;font-weight:600">Invite</button>
+</div>
+<div style="height:64px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;gap:14px;border-radius:14px;background:#161D28;border:1px solid #263041">
+<span style="width:36px;height:36px;border-radius:50%;background:#2E9E55;border:2px solid rgba(255,255,255,.25);box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600">P</span>
+<div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:600">Priya</span><span style="display:flex;align-items:center;gap:6px;font-size:13px;color:#A9B4C4"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="none" stroke="#F5B942" stroke-width="2"/><circle cx="6" cy="6" r="1.8" fill="#F5B942"/></svg>Playing a match</span></div>
+<span style="height:40px;padding:0 18px;border-radius:10px;border:1px solid #2C3646;display:flex;align-items:center;color:#8996A8;font-size:14px">In a match</span>
+</div>
+<div style="height:64px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;gap:14px;border-radius:14px;background:#161D28;border:1px solid #263041">
+<span style="width:36px;height:36px;border-radius:50%;background:#8E5BD9;border:2px solid rgba(255,255,255,.25);box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600">J</span>
+<div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:600">Jonas</span><span style="display:flex;align-items:center;gap:6px;font-size:13px;color:#A9B4C4"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="none" stroke="#F5B942" stroke-width="2"/><circle cx="6" cy="6" r="1.8" fill="#F5B942"/></svg>Playing a match</span></div>
+<span style="height:40px;padding:0 18px;border-radius:10px;border:1px solid #2C3646;display:flex;align-items:center;color:#8996A8;font-size:14px">In a match</span>
+</div>
+<div style="height:64px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;gap:14px;border-radius:14px;background:#161D28;border:1px solid #263041">
+<span style="width:36px;height:36px;border-radius:50%;background:#F08A24;border:2px solid rgba(255,255,255,.25);box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600">S</span>
+<div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:600">Sam</span><span style="display:flex;align-items:center;gap:6px;font-size:13px;color:#A9B4C4"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.2" fill="none" stroke="#A9B4C4" stroke-width="1.8"/></svg>Answering an invite</span></div>
+<span style="height:40px;padding:0 18px;border-radius:10px;border:1px solid #2C3646;display:flex;align-items:center;color:#8996A8;font-size:14px">Busy</span>
+</div>
+</div>
+</div>
+<div style="width:264px;box-sizing:border-box;padding:20px;border-radius:14px;background:#161D28;border:1px solid #263041;display:flex;flex-direction:column;gap:16px;margin-top:4px">
+<h2 style="margin:0;font-size:17px;font-weight:600">How a match works</h2>
+<p style="margin:0;font-size:14px;line-height:1.5;color:#A9B4C4">First to 11 points, win by 2. Invite someone who is available and wait for their answer.</p>
+<div style="display:flex;flex-direction:column;gap:10px;font-size:14px">
+<div style="display:flex;align-items:center;gap:10px"><span style="min-width:34px;height:30px;box-sizing:border-box;border-radius:6px;border:1px solid #4A5668;background:#222B39;display:flex;align-items:center;justify-content:center;font-size:14px">&#8592;</span><span style="min-width:34px;height:30px;box-sizing:border-box;border-radius:6px;border:1px solid #4A5668;background:#222B39;display:flex;align-items:center;justify-content:center;font-size:14px">&#8594;</span><span>Move your paddle</span></div>
+<div style="display:flex;align-items:center;gap:10px"><span style="min-width:74px;height:30px;box-sizing:border-box;border-radius:6px;border:1px solid #4A5668;background:#222B39;display:flex;align-items:center;justify-content:center;font-size:13px">Space</span><span>Swing</span></div>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":960,"height":680}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

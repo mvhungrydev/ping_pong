@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swing animation: sample clip</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0E1116;color:#E8ECF1;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:20px 16px 48px}
+.wrap{max-width:900px;margin:0 auto}
+h1{font-size:24px;margin:0 0 4px;letter-spacing:-.2px}
+h2{font-size:18px;margin:32px 0 10px}
+p{color:#A9B4C4;line-height:1.5;margin:0 0 14px}
+.stage{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.clip{flex:0 1 420px;width:100%;max-width:420px}
+.hud{display:flex;align-items:center;justify-content:space-between;background:#161B22;border:1px solid #242C38;border-radius:12px;padding:10px 14px;margin-bottom:10px}
+.pl{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+.dot{width:16px;height:16px;border-radius:50%;border:2px solid #6B7686;background:#1E1E21}
+.dot.me{background:#D32F2F;border-color:#fff}
+.sc{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;transition:transform .15s}
+.sc.pop{transform:scale(1.35)}
+canvas{width:100%;height:auto;display:block;border-radius:14px;background:#0B0E13}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button{font:inherit;font-size:14px;font-weight:600;padding:9px 14px;border-radius:10px;border:1px solid #3A4656;background:transparent;color:#E8ECF1;cursor:pointer}
+button.on{background:#2563EB;border-color:#2563EB;color:#fff}
+.side{flex:1 1 300px;min-width:280px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{text-align:left;padding:9px 10px;border-bottom:1px solid #242C38;vertical-align:top}
+th{color:#A9B4C4;font-weight:600;font-size:12px;letter-spacing:.4px;text-transform:uppercase}
+td:first-child{white-space:nowrap;color:#A9B4C4}
+.strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.strip div{flex:0 0 auto;text-align:center;font-size:11px;color:#8996A8}
+.strip img{width:72px;display:block;background:#161B22;border-radius:8px;border:1px solid #242C38}
+.lbl{font-size:12px;color:#A9B4C4;margin:12px 0 6px;font-weight:600}
+.pk{font-size:13px;color:#A9B4C4;display:flex;align-items:center;gap:6px}select{font:inherit;font-size:14px;background:#161B22;color:#E8ECF1;border:1px solid #3A4656;border-radius:8px;padding:6px 8px;text-transform:capitalize}
+.note{font-size:13px;color:#8996A8}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Swing animation: sample clip</h1>
+<p>An automatic rally using the real spec numbers (ball 80 u/s, +8% per return, max 200 u/s, swing window 150 ms, cooldown 300 ms). Use slow motion to watch each swing. Nothing here is a player: both paddles are driven by a script.</p>
+<div class="stage">
+<div class="clip">
+<div class="hud">
+<div class="pl"><span class="dot"></span>Theo <span class="sc" id="so">0</span></div>
+<div class="pl"><span class="sc" id="sm">0</span> Maya <span class="dot me"></span></div>
+</div>
+<canvas id="c" width="540" height="800" aria-label="Animated table tennis rally"></canvas>
+<div class="ctl" style="align-items:center"><label class="pk">Maya <select id="cm"></select></label><label class="pk">Theo <select id="co"></select></label></div>
+<div class="ctl">
+<button id="bp">Pause</button>
+<button data-s="0.25">Slow-mo 0.25x</button>
+<button data-s="1" class="on">1x</button>
+<button data-s="2">2x</button>
+</div>
+</div>
+<div class="side">
+<h2 style="margin-top:0">Swing plan</h2>
+<table>
+<tr><th>When</th><th>What happens</th></tr>
+<tr><td>Space / Swing</td><td>Client starts the swing at once. The server only gets <code>swing</code>; no waiting for a reply.</td></tr>
+<tr><td>0 to 150 ms</td><td>Frames 1 to 9 play. This is the swing window: a ball in reach is returned at any point in it.</td></tr>
+<tr><td>150 to 300 ms</td><td>Frames play back to rest. Cooldown, so no second swing yet.</td></tr>
+<tr><td>Which set</td><td>Ball right of the paddle: right-sweep set. Ball left: left-sweep set. Opponent is the same art turned 180 degrees.</td></tr>
+<tr><td>On a return</td><td>Ball squashes for 60 ms, a white ring pulses, paddle nudges forward a little. No sound in v1.</td></tr>
+<tr><td>Missed swing</td><td>Same animation, no penalty.</td></tr>
+<tr><td>Ball</td><td>Cosmetic arc and shadow, a trail that brightens as it speeds up. Physics stays flat 2D.</td></tr>
+<tr><td>Point</td><td>Ball leaves the table, score digit pops, 1 second pause, next serve.</td></tr>
+</table>
+<p class="note" style="margin-top:12px">Opponent swings need one new field: the server marks a paddle as swinging in each state update so the other player can play it.</p>
+</div>
+</div>
+
+<h2>Swing frames (9 each, 150 ms)</h2>
+<div class="lbl">Right sweep</div>
+<div class="strip" id="stA"></div>
+<div class="lbl">Left sweep</div>
+<div class="strip" id="stB"></div>
+</div>
+
+<script>
+(function(){
+var W=540,H=800,S=4.2,TX=60,TY=90; // px per unit, table origin
+var cv=document.getElementById('c'),g=cv.getContext('2d');
+var FW=307,FH=204;
+var ANCH={a:[157,77],b:[153,70]};
+var SC=0.62; // frame scale -> blade ~ 16 units wide on screen
+var imgs={},loaded=0,total=108;var COLS=['red','black','green','purple','orange','pink'];var HEX={red:'#D32F2F',black:'#1E1E21',green:'#2E9E55',purple:'#8E5BD9',orange:'#F08A24',pink:'#E8579B'};
+COLS.forEach(function(c){['a','b'].forEach(function(t){for(var i=0;i<9;i++){
+  var im=new Image();im.onload=function(){loaded++};im.src='frames/'+c+'-'+t+i+'.png';imgs[c+'-'+t+i]=im;}});});
+// strips
+['a','b'].forEach(function(t){var el=document.getElementById(t=='a'?'stA':'stB');
+  for(var i=0;i<9;i++){var d=document.createElement('div');d.innerHTML='<img src="frames/red-'+t+i+'.png" alt="">'+(i+1);el.appendChild(d);}});
+
+var rng=(function(){var s=7;return function(){s=(s*1664525+1013904223)%4294967296;return s/4294967296;}})();
+var speedMul=1,paused=false;
+var SPEC={ball0:80,up:1.08,max:200,reach:10,win:.15,cd:.30,pspeed:100,half:7};
+var me={x:50,y:135,tx:50,swT:-1,set:'a',nudge:0,opp:false,col:'red'};
+var op={x:50,y:15,tx:50,swT:-1,set:'a',nudge:0,opp:true,col:'black'};
+var ball,score={me:0,op:0},server=me,state='serve',stT=0,count=0,planned=0,rings=[],trail=[],flash=0,label='',labT=0,squash=0;
+function newBall(){ball={x:server.x,y:server.y+(server===me?-8:8),vx:0,vy:0,speed:SPEC.ball0,live:false,s:0,dir:0,lastY:0,fromY:0,toY:0,miss:false};}
+function resetPoint(){count=0;planned=3+Math.floor(rng()*7);state='serve';stT=0;newBall();}
+resetPoint();
+function swingStart(p){if(p.swT<0||p.swT>=SPEC.cd*1000){p.swT=0;}}
+function frameIdx(p){var t=p.swT;if(t<0)return 0;if(t<150)return Math.min(8,Math.floor(t/150*9));if(t<300)return 8-Math.min(8,Math.floor((t-150)/150*9));return 0;}
+function swinging(p){return p.swT>=0&&p.swT<150}
+function aim(from,to,speed,dir,planMiss){
+  var T=(Math.abs(to.y-from.y))/speed;var maxDx=85*T;
+  var x2=12+rng()*76;x2=Math.max(to.x-maxDx,Math.min(to.x+maxDx,x2));
+  if(planMiss){x2=to.x<50?90:10;}
+  x2=Math.max(8,Math.min(92,x2));aim.lastMiss=planMiss?(x2<50?32:-32):0;
+  var dx=x2-from.x,dy=(to.y-from.y);var L=Math.hypot(dx,dy);
+  ball.vx=dx/L*speed;ball.vy=dy/L*speed;
+}
+function hit(p,other){
+  count++;ball.speed=Math.min(SPEC.max,ball.speed*SPEC.up);
+  var s=count>=planned||count>=14;
+  aim({x:ball.x,y:p.y},{x:other.x,y:other.y},ball.speed,0,s);other.miss=aim.lastMiss;
+  ball.s=0;ball.fromY=p.y;ball.toY=other.y;
+  rings.push({x:ball.x,y:p.y,t:0});squash=0.06;p.nudge=0.08;
+}
+function step(dt){
+  stT+=dt;
+  [me,op].forEach(function(p){if(p.swT>=0){p.swT+=dt*1000;if(p.swT>=300)p.swT=-1;}if(p.nudge>0)p.nudge-=dt;});
+  if(labT>0)labT-=dt;
+  if(state=='serve'){
+    ball.x=server.x;ball.y=server.y+(server===me?-8:8);
+    // paddles drift to centre
+    [me,op].forEach(function(p){p.x+=Math.sign(50-p.x)*Math.min(Math.abs(50-p.x),SPEC.pspeed*.6*dt);});
+    if(stT>0.9&&server.swT<0)swingStart(server);
+    if(server.swT>=70&&!ball.live){
+      var other=server===me?op:me;ball.live=true;ball.speed=SPEC.ball0;count=0;
+      aim({x:ball.x,y:ball.y},{x:other.x,y:other.y},ball.speed,0,false);other.miss=0;ball.s=0;ball.fromY=ball.y;ball.toY=other.y;
+      rings.push({x:ball.x,y:ball.y,t:0});squash=.06;server.nudge=.08;state='rally';
+    }
+    return;
+  }
+  if(state=='point'){ if(stT>1.1){server=server===me?op:me;resetPoint();} return;}
+  // rally
+  [me,op].forEach(function(p){
+    var other=p===me?op:me;
+    var toward=(p===me&&ball.vy>0)||(p===op&&ball.vy<0);
+    var tgt=50;
+    if(toward){var t=Math.abs(p.y-ball.y)/Math.max(1,Math.abs(ball.vy));tgt=ball.x+ball.vx*t+(p.miss||0);
+      if(t<=0.075&&p.swT<0)swingStart(p);}
+    p.tx=Math.max(7,Math.min(93,tgt));
+    var d=p.tx-p.x;var m=Math.min(Math.abs(d),SPEC.pspeed*dt);p.x+=Math.sign(d)*m;
+    if(p.swT<0)p.set=(ball.x>=p.x)==(!p.opp)?'a':'b';
+  });
+  var py=ball.y;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;
+  trail.push({x:ball.x,y:ball.y,sp:ball.speed});if(trail.length>14)trail.shift();
+  var tot=Math.abs(ball.toY-ball.fromY);ball.s=Math.min(1.2,Math.abs(ball.y-ball.fromY)/tot);
+  // hit tests
+  [[me,op,1],[op,me,-1]].forEach(function(a){
+    var p=a[0],o=a[1],dir=a[2];
+    if(((dir>0&&ball.vy>0&&py<p.y&&ball.y>=p.y)||(dir<0&&ball.vy<0&&py>p.y&&ball.y<=p.y))&&swinging(p)&&Math.abs(ball.x-p.x)<=12){
+      hit(p,o);p.miss=0;
+    }
+  });
+  if(ball.y>157||ball.y<-7||ball.x<-10||ball.x>110){
+    var winner=ball.y<75?me:op;
+    if(winner===me)score.me++;else score.op++;
+    if(score.me>=11||score.op>=11){score.me=0;score.op=0;}
+    var el=document.getElementById(winner===me?'sm':'so');
+    document.getElementById('sm').textContent=score.me;document.getElementById('so').textContent=score.op;
+    el.classList.add('pop');setTimeout(function(){el.classList.remove('pop')},180);
+    label=winner===me?'Point: Maya':'Point: Theo';labT=1;state='point';stT=0;ball.live=false;trail=[];me.miss=0;op.miss=0;
+  }
+}
+// drawing
+function px(x){return TX+x*S}function py(y){return TY+y*S}
+function drawTable(){
+  var bg=g.createRadialGradient(W/2,H*.45,60,W/2,H*.45,W*.85);bg.addColorStop(0,'#2A3445');bg.addColorStop(.55,'#121821');bg.addColorStop(1,'#0B0E13');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  g.save();g.shadowColor='rgba(0,0,0,.65)';g.shadowBlur=40;g.shadowOffsetY=24;
+  var f=g.createRadialGradient(W/2,TY+315,40,W/2,TY+315,420);f.addColorStop(0,'#3482E6');f.addColorStop(.6,'#2160BE');f.addColorStop(1,'#153F8A');
+  g.fillStyle=f;rr(TX,TY,100*S,150*S,10);g.fill();g.restore();
+  g.strokeStyle='#0D2A5C';g.lineWidth=5;rr(TX,TY,100*S,150*S,10);g.stroke();
+  g.strokeStyle='rgba(255,255,255,.92)';g.lineWidth=3;g.strokeRect(TX+10,TY+10,100*S-20,150*S-20);
+  g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=1.5;g.beginPath();g.moveTo(W/2,TY+10);g.lineTo(W/2,TY+150*S-10);g.stroke();
+  // net
+  var ny=py(75);g.fillStyle='rgba(10,16,32,.4)';g.fillRect(TX-6,ny-3,100*S+12,16);
+  g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.moveTo(TX-8,ny);g.lineTo(TX+100*S+8,ny);g.stroke();
+  g.fillStyle='#2B313B';g.fillRect(TX-20,ny-8,12,28);g.fillRect(TX+100*S+8,ny-8,12,28);
+}
+function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function drawPaddle(p){
+  var i=frameIdx(p),set=p.set;var im=imgs[p.col+'-'+set+i];if(!im||!im.complete)return;
+  var an=ANCH[set];
+  g.save();
+  var ox=px(p.x),oy=py(p.y);
+  var nud=p.nudge>0?-4*Math.min(1,p.nudge/.08):0;
+  g.translate(ox,oy);
+  if(p.opp)g.rotate(Math.PI);
+  g.translate(0,nud);
+  // soft shadow
+  g.globalAlpha=.35;g.filter='blur(4px)';g.drawImage(im,(-an[0])*SC+6,(-an[1])*SC+10,FW*SC,FH*SC);g.filter='none';g.globalAlpha=1;
+  g.drawImage(im,-an[0]*SC,-an[1]*SC,FW*SC,FH*SC);
+  g.restore();
+}
+function zOf(s){if(s<.7)return 16*Math.sin(Math.PI*s/.7);if(s<=1)return 5*Math.sin(Math.PI*(s-.7)/.3);return 0;}
+function drawBall(){
+  if(state=='point'&&labT<=0)return;
+  var z=ball.live?zOf(ball.s):0;
+  // trail
+  for(var i=0;i<trail.length;i++){var t=trail[i],a=i/trail.length*.28*Math.min(1,(t.sp-80)/90+.25);
+    g.fillStyle='rgba(255,255,255,'+a.toFixed(3)+')';g.beginPath();g.arc(px(t.x),py(t.y)-zOf(ball.s)*S*.6,9*(.4+i/trail.length*.6),0,Math.PI*2);g.fill();}
+  // shadow
+  g.save();g.globalAlpha=Math.max(.15,.5-z*.02);g.filter='blur(3px)';g.fillStyle='#000';g.beginPath();g.ellipse(px(ball.x)+z*.5,py(ball.y)+6,10,6,0,0,Math.PI*2);g.fill();g.restore();
+  var bx=px(ball.x),by=py(ball.y)-z*S*.6-6;var sq=squash>0?1.25:1;
+  var gr=g.createRadialGradient(bx-3,by-4,1,bx,by,11);gr.addColorStop(0,'#fff');gr.addColorStop(1,'#D3D9E2');
+  g.fillStyle=gr;g.beginPath();g.ellipse(bx,by,10*sq,10/sq,0,0,Math.PI*2);g.fill();
+}
+function drawFx(dt){
+  rings=rings.filter(function(r){return r.t<.25});
+  rings.forEach(function(r){r.t+=dt;var k=r.t/.25;g.strokeStyle='rgba(255,255,255,'+(.8*(1-k)).toFixed(2)+')';g.lineWidth=3;g.beginPath();g.arc(px(r.x),py(r.y)-6,10+k*34,0,Math.PI*2);g.stroke();});
+  if(squash>0)squash-=dt;
+  if(labT>0){g.font='700 26px system-ui,sans-serif';g.textAlign='center';g.fillStyle='rgba(255,255,255,'+Math.min(1,labT*2).toFixed(2)+')';g.fillText(label,W/2,TY+150*S+60);}
+}
+var last=performance.now(),acc=0;
+function frame(now){
+  var rdt=Math.min(.05,(now-last)/1000);last=now;
+  if(!paused&&loaded>=total){acc+=rdt*speedMul;var h=1/120;while(acc>=h){step(h);acc-=h;}}
+  drawTable();
+  // draw order: opponent paddle, ball, my paddle (handles overhang)
+  drawPaddle(op);drawBall();drawPaddle(me);
+  drawFx(paused?0:rdt*speedMul);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+function fillSel(id,obj,def){var el=document.getElementById(id);COLS.forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent=c;el.appendChild(o);});el.value=def;el.onchange=function(){obj.col=el.value;var d=document.querySelectorAll('.dot')[id=='cm'?1:0];d.style.background=HEX[el.value];};}
+fillSel('cm',me,'red');fillSel('co',op,'black');
+window.__dbg=function(){return JSON.stringify({st:state,stT:stT,sc:score,ball:ball,me:[me.x,me.swT],op:[op.x,op.swT],count:count,planned:planned,srv:server===me?'me':'op'})};
+document.getElementById('bp').onclick=function(){paused=!paused;this.textContent=paused?'Play':'Pause';};
+Array.prototype.forEach.call(document.querySelectorAll('button[data-s]'),function(b){b.onclick=function(){speedMul=parseFloat(b.dataset.s);Array.prototype.forEach.call(document.querySelectorAll('button[data-s]'),function(x){x.classList.toggle('on',x===b)});};});
+})();
+</script>
+</body>
+</html>

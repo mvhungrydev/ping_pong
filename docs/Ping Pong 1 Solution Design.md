@@ -43,10 +43,10 @@ Every choice made so far, in one place.
 | Reconnect | 10 s grace period during a match; none in the lobby |
 | Identity | No accounts; unique display name per connected player. Names are trimmed, repeated spaces are collapsed, a name needs at least one letter or digit, and uniqueness ignores case |
 | Spectators | Out of scope |
-| Idle lobby players | Disconnected after 10 minutes with no message other than `pong`, with error `idle_timeout`; players in a match are exempt |
+| Idle players | A player not in an active match (in the lobby or at the game-over popup) is disconnected after 10 minutes with no message other than `pong`, with error `idle_timeout`; a player in an active match is exempt |
 | Latency | No lag compensation in v1. Story 6.6 plays with 100 ms of added delay, and lag compensation is built only if that feels unfair |
 | Connection cap | Applies to every connection, including a player returning to a held seat |
-| Stored secrets | No Azure keys are stored in GitHub (OIDC); the one stored secret is the HCP Terraform token |
+| Stored secrets | No Azure keys are stored in GitHub (OIDC); the one stored secret is the HCP Terraform token (plus a read-only image pull token only if the image is made private) |
 
 ## Tech stack
 
@@ -90,7 +90,7 @@ Players have no accounts: they enter a display name, and the server issues a pla
 - Names must be unique among connected players; a duplicate is rejected with `name_taken`. The server trims the name, collapses repeated spaces and requires at least one letter or digit; uniqueness compares the cleaned name without regard to case.
 - The server sends the full lobby list to everyone on every join, leave or status change.
 - The server pings each socket about every 15 s and drops any that stop answering. During a match it pings every 3 s, and a player who has not answered for 8 s is treated as disconnected, so the 10 s grace period starts promptly.
-- A player in the lobby who sends nothing but `pong` for 10 minutes is disconnected with error `idle_timeout`. The client shows the message and a Rejoin button and clears the stored session. Players in a match are exempt. This stops an abandoned tab from keeping the replica awake and using up the free monthly hours.
+- A player who is not in an active match (in the lobby, or at the game-over popup) and sends nothing but `pong` for 10 minutes is disconnected with error `idle_timeout`. The client shows the message and a Rejoin button and clears the session token, keeping the name and color for the Rejoin form. A player in an active match is exempt. This stops an abandoned tab from keeping the replica awake and using up the free monthly hours.
 - A player can have one outgoing invite at a time, and only `idle` players can be invited.
 - An invite expires after about 15 s; both sides are told.
 - The server handles messages one at a time, so if accept and cancel arrive together, the first one processed wins.
@@ -116,9 +116,9 @@ The serve alternates every 2 points. A missed swing has no penalty beyond its co
 
 Reconnect:
 
-- The client keeps a random session token in `sessionStorage`, together with the name, the color and an `in_match` flag that is set when a match starts and cleared when the game-over popup closes.
+- The client keeps a random session token in `sessionStorage`, together with the name, the color and an `in_match` flag that is set when a match starts and cleared when the game-over popup closes or the player sends `leave_match`.
 - If a socket drops mid-match, the server pauses the match, tells the opponent the player is reconnecting, and starts a 10 s timer.
-- If the same token returns in time, the match resumes after a short 3-2-1 countdown (a drop during the pause after a point only holds that pause, with no countdown), and the interrupted point restarts from a new serve by the same server with the score unchanged. The returning client gets welcome (marked resumed), match_start and state to rebuild its screen. If not, the opponent wins and both players get match_end with reason timeout. The server keeps that result for 60 s: a player who returns later with the same token gets welcome (resumed false) followed by the same match_end, so the client can show the game-over popup. That player is idle at once and the popup is informational: Back to lobby is handled by the client with no leave_match, and there is no rematch. If the server restarted, or the 60 s result has expired, welcome (resumed false) arrives with no match_end, so the client, which stored the `in_match` flag, shows one message that the match ended, clears the flag and goes to the lobby.
+- If the same token returns in time, the match resumes after a short 3-2-1 countdown (a drop during the pause after a point only holds that pause, with no countdown), and the interrupted point restarts from a new serve by the same server with the score unchanged. The returning client gets welcome (marked resumed), match_start and state to rebuild its screen. If not, the opponent wins and both players get match_end with reason timeout. The server keeps that result for 60 s: a player who returns later with the same token gets welcome (resumed false) followed by the same match_end, so the client can show the game-over popup. That player is idle at once and the popup is informational: Back to lobby is handled by the client with no leave_match, and there is no rematch. If the server restarted, or the 60 s result has expired, welcome (resumed false) arrives with no match_end, so the client, which stored the `in_match` flag, goes to the lobby, clears the flag and shows one lobby notice that the match ended.
 - In the lobby there is no grace period: a closed socket removes the player at once, and a silent drop is noticed within 30 s. Unless the player pressed Leave or was closed with session_replaced, rate_limited or idle_timeout, the client rejoins on its own with hello carrying the name, color and stored token; if the old socket still lingers, the token lets the new one take over, so the name is not reported as taken.
 
 ## Controls and swing mechanic
@@ -207,7 +207,7 @@ Server to client:
 | countdown | n | Sent once a second (3, 2, 1) while state shows phase countdown |
 | state | t, ball, paddles (x and swinging), score, serving, phase (countdown, serve, rally, point_pause or paused) | About 30 per second during a match; while paused, one state with phase paused and then none until play resumes |
 | point | winner, score | A point was scored |
-| hit | by (1 or 2), x, y, speed | A return happened at this contact point and new speed; sent at the moment of the return, not with the next state; drives the ball squash, hit ring and paddle nudge |
+| hit | by (1 or 2), x, y, speed | A return happened at this contact point and new speed; sent at the moment of the return, not with the next state; x and y are in the canonical view (the client turns them 180 degrees for player 2); drives the ball squash, hit ring and paddle nudge |
 | opponent_status | connected, grace | Drives the reconnecting overlay; grace is the seconds left for the dropped player to return (10 when the pause starts) |
 | match_end | winner, reason, score | Reason is score, forfeit or timeout |
 | rematch_update | status (offered, left, expired) | The opponent offered a rematch, left, or the 20 s offer ran out |
@@ -264,7 +264,7 @@ Proposed handling for the awkward cases, followed by what is still undecided.
 | Both players drop mid-match | Match is discarded after the grace period |
 | Server restarts | Live matches end; clients reconnect to the lobby |
 | Connection with no Origin header | Refused at the WebSocket handshake; the test, smoke and load scripts send an allowed Origin |
-| Lobby player sends nothing for 10 minutes | Disconnected with idle_timeout; the client shows the message and a Rejoin button |
+| Lobby or game-over-popup player sends nothing for 10 minutes | Disconnected with idle_timeout; the client shows the message and a Rejoin button |
 | Player returns after the 60 s match result has expired | welcome (resumed false) with no match_end; the client shows that the match ended |
 | Connection from an origin not on the allowed list | Refused at the WebSocket handshake |
 | First player arrives while the server is asleep | After Join is pressed the client shows a connecting state and retries with backoff until the container wakes |

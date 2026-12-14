@@ -106,6 +106,7 @@ All screens are 960 by 680 on the mockup canvas and fill the window in the build
 - Only an Available player has an Invite button. Pressing it sends `invite` and opens the waiting screen.
 - Empty state: "No one else is online yet." under your row.
 - The online count includes you.
+- Notices last 4 s. They cover invite results (see screen 5) and "The match ended.", shown after a server restart or an expired match result.
 
 ### 4. Incoming invite
 
@@ -231,13 +232,13 @@ All UI text in one place. `{name}` and `{n}` are filled in by the client. Server
 | connecting.failed.title | We can't reach the game server | Connecting |
 | connecting.failed.body | Check your internet connection, then try again. | Connecting |
 | connecting.retry | Try again | Connecting button |
-| match.ended | The match ended. | Popup or notice |
+| match.ended | The match ended. | Lobby notice |
 | rotate.title | Please rotate your device | Full-screen message |
 | rotate.body | This game works in portrait mode on touch screens. If you are in a match, it keeps running. | Full-screen message |
 
 ## Asset manifest
 
-All images are pre-rendered, top-down, with transparent backgrounds except the room. Sizes are in pixels and are 2x the size shown on screen, so they stay sharp on high-resolution displays. Load PNG, or WebP where the browser supports it. All images are preloaded before the match view opens.
+All images are pre-rendered, top-down, with transparent backgrounds except the room. Sizes are in pixels and are 2x the size shown on screen, so they stay sharp on high-resolution displays. The images are PNG only in v1. All images are preloaded before the match view opens.
 
 | File | Size | Used for |
 |---|---|---|
@@ -310,7 +311,7 @@ The swing clip shows these effects working together. Match motion runs at the di
 - **Values I set that the mockups do not show:** the error color #E5534B, the hover and pressed shades of buttons, the 800 px breakpoint, the 360 px minimum width, the 4 s lobby notice, and the 150 ms popup fade. Change them freely.
 - **Swing art:** the four extra colors were recolored by script from the red frames. Check them in the clip before they ship.
 - **Final wording:** the copy deck is a first pass. Every server error code in the protocol now has a message.
-- **Ball shadow:** `ball-shadow.png` (80 x 48, a soft dark ellipse at up to 50% opacity) is now in the table-ball-room folder. Check how it looks under the ball on the table, and adjust its opacity if it is too strong or too faint. It has no WebP version yet.
+- **Ball shadow:** `ball-shadow.png` (80 x 48, a soft dark ellipse at up to 50% opacity) is now in the table-ball-room folder. Check how it looks under the ball on the table, and adjust its opacity if it is too strong or too faint.
 - **Frame sizes:** the right-sweep frames in the files are 305 x 202 and the left-sweep frames are 307 x 204, and the manifest now says so. Keep each set's anchor point with its own set.
 - **Touch swing window:** v1 uses the same 150 ms window for keyboard and touch. A wider window for touch players is a possible later change; it would need a touch flag in hello.
 - **Left out of v1:** sound, reduced-motion handling, a light theme, and any chat or emoji.

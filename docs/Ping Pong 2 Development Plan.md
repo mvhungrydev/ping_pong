@@ -59,8 +59,7 @@ Goal: players can connect, pick a name and color, and see each other online. Che
 - Given a connected client, when it sends `hello` with a valid name and a palette color, then it receives `welcome` with a `player_id` and a `session_token`.
 - The `welcome` message also carries `rules` (points to win and win margin), so the lobby and invite texts can show the real rules before any match starts.
 - Given a name already used by an online player (compared without regard to case), when a second client sends `hello` with it, then it receives `error` with code `name_taken` and is not added to the lobby.
-- Given a name that is empty, longer than 16 characters or contains characters other than letters, digits, spaces, hyphens and underscores, then `hello` is refused with `error` code `invalid_name`.
-- The server trims the name and collapses repeated spaces before checking it. A name with no letter or digit, or longer than 16 characters after cleaning, is refused with `invalid_name`. Letters are ASCII in v1. Uniqueness compares the cleaned name without regard to case.
+- Given a name that, after the server trims it and collapses repeated spaces, is empty, has no letter or digit, is longer than 16 characters, or contains characters other than letters, digits, spaces, hyphens and underscores, then `hello` is refused with `error` code `invalid_name`. Letters are ASCII in v1, and uniqueness compares the cleaned name.
 - Given a color that is not one of the six palette IDs, then the server uses red, the default, and does not store the value it was sent.
 - Given a client that has not sent `hello`, when it sends any other message, then it receives `error` with code `not_joined` and nothing changes.
 
@@ -78,7 +77,7 @@ Goal: players can connect, pick a name and color, and see each other online. Che
 **As a** player, **I want** people who closed their browser to disappear from the lobby, **so that** I do not invite someone who is gone.
 
 - Given a connected player, then the server sends `ping` about every 15 seconds in the lobby and every 3 seconds during a match, and expects `pong`. After match_end is sent, the 15-second rate applies again.
-- Given a lobby player sends nothing but `pong` for 10 minutes, then the server closes the socket with `error` code `idle_timeout` and removes the player, and everyone receives an updated lobby list. Players in a match are exempt. A test with a controllable clock covers this.
+- Given a player who is not in an active match (in the lobby, or at the game-over popup) sends nothing but `pong` for 10 minutes, then the server closes the socket with `error` code `idle_timeout` and removes the player, and everyone receives an updated lobby list; an opponent at the popup receives `rematch_update` with status `left`. A player in an active match is exempt. A test with a controllable clock covers this.
 - Given a player who does not answer within 30 seconds, or whose socket closes, then they are removed from the lobby and everyone receives an updated `lobby` list.
 - Given a lobby player disconnects, then there is no grace period: they are removed at once. (The 10-second grace applies only during a match; see Epic 5.)
 - A test starts two clients, closes one, and checks the other sees the list shrink.
@@ -174,14 +173,14 @@ Goal: two test clients can play a full match on the server. The physics is a pur
 - The window and cooldown are judged by comparing times with the swing start time, not by timers that tick (see the Physics Specification), so a crossing at 1.149 s after a swing at 1.000 s counts even when the window closes within the same step.
 - The return angle depends on where the ball meets the paddle: centre sends it straight, an edge sends it at a wider angle, up to a set limit (55 degrees from straight). The wide angle is a deliberate risk: from a paddle at the centre of the table only a hit within about 4 units of the paddle centre keeps the ball on the table.
 - Each return multiplies the ball speed by 1.08, starting at 80 units/s and capped at 200 units/s. A well-timed swing adds up to 10% more: the bonus grows evenly from 0 when the ball crosses just as the swing starts to 10% when it crosses as the 150 ms window closes (see the Physics Specification).
-- Tests cover: hit at centre, hit at edge, window just open, window just closed, a ball moving fast enough to skip past the line in one step, and the timing bonus at the start, middle and end of the window and at the speed cap, a crossing in a step in which the window closes, and a `hit` message for each return.
+- Tests cover: hit at centre, hit at edge, window just open, window just closed, a ball moving fast enough to skip past the line in one step, a crossing in a step in which the window closes, the timing bonus at the start, middle and end of the window and at the speed cap, and a `hit` message for each return.
 
 ### 3.4 Serve, points and winning
 
 **As a** player, **I want** clear scoring rules, **so that** every match ends fairly.
 
 - Given a serve, when the serving player sends `swing`, then the ball launches toward the opponent at 80 units/s. If the serving player has not swung after 10 seconds, the ball launches by itself.
-- Given the ball passes a paddle's line without a return, then it carries on, and the player who hit it last scores the point wherever the ball leaves the table.
+- Given the ball passes a paddle's line without a return, then it carries on, and the player who hit it last scores the point wherever the ball leaves the table (for an unreturned serve, that is the server).
 - Given the ball leaves the table through a side edge before it crosses the defender's paddle line, then the player who did not hit it last scores. (See the Physics Specification.)
 - Given a point, then both players receive `point` with the winner and the new score, followed by a 1.0 s pause before the next serve.
 - The serve passes to the other player every 2 points.
@@ -242,7 +241,7 @@ Goal: all nine screens from the mockups work against the real server, with the r
 - Given the name entry screen, then I see a name field, six color swatches (red, black, green, purple, orange, pink), the selected color named in text, and a Join lobby button.
 - Given I submit a valid name, then `hello` is sent with my name and color once the socket is open (the Connecting screen shows while it opens), and on `welcome` the lobby opens.
 - Given the server replies `name_taken` or `invalid_name`, then the message appears next to the field and I can change it and retry.
-- Given I joined, then the session token from `welcome` is stored in `sessionStorage`, together with the name, the color and an `in_match` flag, which is set on `match_start` and cleared when the game-over popup closes.
+- Given I joined, then the session token from `welcome` is stored in `sessionStorage`, together with the name, the color and an `in_match` flag, which is set on `match_start` and cleared when the game-over popup closes or the player sends `leave_match`.
 - The Join button is disabled while the name is empty.
 
 ### 4.3 Lobby
@@ -270,7 +269,7 @@ Goal: all nine screens from the mockups work against the real server, with the r
 
 **As a** player, **I want** to see the table, the ball, both paddles and the score clearly, **so that** I can play.
 
-- Given `match_start`, then the match view loads the art (table, net, ball, ball shadow, room, paddles in the two chosen colors) and shows the countdown. The art follows the UI Specification's asset manifest, is kept in the client's assets folder as PNG with WebP versions, and is preloaded before the match view opens; a file that fails to load shows an error message instead of an empty table.
+- Given `match_start`, then the match view loads the art (table, net, ball, ball shadow, room, paddles in the two chosen colors) and shows the countdown. The art follows the UI Specification's asset manifest, is kept in the client's assets folder as PNG, and is preloaded before the match view opens; a file that fails to load shows an error message instead of an empty table.
 - Given `state` messages, then the canvas draws the table scaled to fit the window at any size, with my paddle at the bottom. For the second player the view is turned 180 degrees (x becomes 100 minus x, y becomes 150 minus y) so they also see themselves at the bottom. Left and right keys always mean the left and right of their own screen.
 - Given snapshots arrive at about 30 per second, then the client interpolates between them so motion is smooth at 60 frames per second.
 - The score panel sits beside the table on wide screens and above it on portrait phones, shows both names and scores and who serves, and never covers the play area.
@@ -281,7 +280,7 @@ Goal: all nine screens from the mockups work against the real server, with the r
 
 **As a** player, **I want** to see who won and decide what next, **so that** I can play again or leave.
 
-- Given `match_end`, then a popup shows the winner and final score with Rematch and Back to lobby buttons. Back to lobby sends leave_match and returns to the lobby.
+- Given `match_end`, then a popup shows the winner and final score with Rematch and Back to lobby buttons. Back to lobby sends leave_match and returns to the lobby (after a lost seat it only closes the popup; see story 5.2).
 - Given I press Rematch, then `rematch` is sent and the popup says I am waiting for the opponent.
 - Given the opponent leaves, then the popup says so and offers only Back to lobby.
 - Given the reason is `forfeit` or `timeout`, then the popup states that reason.
@@ -317,7 +316,7 @@ Goal: all nine screens from the mockups work against the real server, with the r
 
 ### 4.9 Own-paddle prediction
 
-As a player, I want my paddle to move the moment I press a key, so that the game feels responsive.
+**As a** player, **I want** my paddle to move the moment I press a key, **so that** the game feels responsive.
 
 - Given I press or release an arrow, then my paddle moves on my screen in the same frame, using the paddle speed and clamp from the `match_start` config, without waiting for the server.
 - Given a `state` arrives, then my drawn paddle is eased toward the server's position: a difference under 2 units is ignored, a difference up to 10 units is corrected over about 100 ms, and a larger one is snapped.
@@ -375,7 +374,7 @@ Goal: dropped connections, duplicate tabs and bad input do not break a match or 
 
 - Given the container restarts or scales to zero and back, then every stored session token is unknown to the new server.
 - Given a client sends `hello` with an unknown token, then it is handled as a new join with the name and color it sent.
-- Given a match was in progress when the server restarted, then the client, which stored an `in_match` flag, sees welcome with resumed false and no match_end, shows one message that the match ended, clears the flag and goes to the lobby. The same message is shown when the 60 s result has expired, so the client does not claim that the server restarted.
+- Given a match was in progress when the server restarted, then the client, which stored an `in_match` flag, sees welcome with resumed false and no match_end, goes to the lobby, clears the flag and shows one lobby notice that the match ended. The same message is shown when the 60 s result has expired, so the client does not claim that the server restarted.
 
 ## Epic 6: Azure deployment and CI/CD
 
@@ -383,11 +382,11 @@ Goal: pushing to the main branch updates the live game, and everything stays ins
 
 ### 6.0 Accounts and sign-in setup
 
-As the owner, I want the accounts and sign-ins set up once, so that the pipeline can deploy without any stored passwords. This is a prerequisite for 6.2 and 6.4 and can be done early.
+**As the** owner, **I want** the accounts and sign-ins set up once, **so that** the pipeline can deploy without any stored passwords. This is a prerequisite for 6.2 and 6.4 and can be done early.
 
 - Given an Azure subscription on the free tier, then a resource group for the game exists, and the budget in 6.5 can be attached to it.
 - Given an app registration in Microsoft Entra with a federated credential for this GitHub repository (main branch and pull requests), then GitHub Actions can sign in to Azure by OIDC, and the app has only the roles it needs on that resource group.
-- Given an HCP Terraform organization and workspace, then Terraform runs from GitHub Actions with its state stored there. The workspace uses Local execution mode, so GitHub Actions runs Terraform with its OIDC credentials and HCP only stores the state. The HCP API token is stored as a GitHub secret and is the only stored secret. The current free-tier terms are confirmed first.
+- Given an HCP Terraform organization and workspace, then Terraform runs from GitHub Actions with its state stored there. The workspace uses Local execution mode, so GitHub Actions runs Terraform with its OIDC credentials and HCP only stores the state. The HCP API token is stored as a GitHub secret and is the only stored secret unless the image is private (see below). The current free-tier terms are confirmed first.
 - Given the GitHub repository, then Actions are enabled, the main branch requires the checks from 6.3, and the container image package is public so Container Apps can pull it without credentials. If you prefer a private image, a read-only pull token is stored as a secret instead.
 - Non-secret values (subscription, tenant and client ids) are kept in repository variables, not in code, and the steps are written in a short setup note in the repo.
 

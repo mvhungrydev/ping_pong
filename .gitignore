@@ -1,0 +1,22 @@
+# Python virtual environment (recreated from requirements.txt)
+.venv/
+
+# Python bytecode caches
+__pycache__/
+*.pyc
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+
+# macOS
+.DS_Store
+
+# Client (story 4.1 onwards)
+node_modules/
+dist/
+
+# Local settings and secrets; example files stay tracked
+.env
+.env.*
+!.env.example

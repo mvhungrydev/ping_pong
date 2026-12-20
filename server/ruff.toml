@@ -1,0 +1,20 @@
+# Longest line ruff allows before it complains. 88 is the default.
+line-length = 88
+
+# Oldest Python the code must support. Matches the venv (3.14) and the
+# Docker image planned in story 6.1.
+target-version = "py314"
+
+[lint]
+# Setting "select" replaces ruff's default set, so E and F are listed again.
+select = [
+    "E",   # pycodestyle errors (style problems such as over-long lines)
+    "F",   # pyflakes (unused imports, undefined names)
+    "I",   # import sorting
+    "B",   # likely-bug patterns (e.g. mutable default arguments)
+    "UP",  # suggests newer Python syntax
+]
+
+# Rules to switch off. Empty until one gets in the way; add its code with a
+# short comment saying why.
+ignore = []

@@ -4,6 +4,7 @@ import pytest
 
 from app.protocol.messages import (
     Hello,
+    Invite,
     InviteCancel,
     InviteResponse,
     LeaveMatch,
@@ -117,3 +118,15 @@ def test_parse_valid_invite_response():
     assert isinstance(message, InviteResponse)
     assert message.from_id == "p1"
     assert message.accept is True
+
+
+def test_parse_valid_invite():
+    text = json.dumps({"type": "invite", "to": "p2"})
+
+    message = parse_client_message(text)
+
+    # The union must pick Invite, not InviteCancel: "invite" carries a target,
+    # "invite_cancel" carries nothing.
+    assert isinstance(message, Invite)
+    # The value must survive parsing.
+    assert message.to == "p2"

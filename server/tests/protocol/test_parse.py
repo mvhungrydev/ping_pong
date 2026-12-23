@@ -1,0 +1,119 @@
+import json
+
+import pytest
+
+from app.protocol.messages import (
+    Hello,
+    InviteCancel,
+    InviteResponse,
+    LeaveMatch,
+    Move,
+    Pong,
+    Rematch,
+    Swing,
+)
+from app.protocol.parse import BadMessage, parse_client_message
+
+
+def test_parse_valid_hello():
+    text = '{"type": "hello", "name": "Mike", "color": "red"}'
+
+    message = parse_client_message(text)
+
+    # The union must pick the right class from the "type" field.
+    assert isinstance(message, Hello)
+    # The values must survive parsing.
+    assert message.name == "Mike"
+    assert message.color == "red"
+    # session_token was left out, so the optional field falls back to None.
+    assert message.session_token is None
+
+
+def test_parse_text_that_is_not_json_raises_bad_message():
+    # Plain words, not JSON. This is the first of the two kinds of bad input:
+    # it fails at the JSON step, before any field is checked.
+    text = "this is not json"
+
+    # The test passes only if BadMessage is raised inside the block. If nothing
+    # is raised, or a different exception is, the test fails.
+    with pytest.raises(BadMessage):
+        parse_client_message(text)
+
+
+def test_parse_unknown_type_raises_bad_message():
+    # Valid JSON, but "zzz" is not one of the nine client messages. This is the
+    # second kind of bad input: the JSON step succeeds, and the union cannot
+    # pick a class. It matters because a client could send a message type that
+    # exists only on the server side, or one that was misspelled.
+    text = '{"type": "zzz"}'
+
+    with pytest.raises(BadMessage):
+        parse_client_message(text)
+
+
+def test_parse_missing_field_raises_bad_message():
+    # A hello with "type" and "color" but no "name". This is a third kind of
+    # bad input: the JSON is valid and the type is known, so the union picks
+    # Hello, and then the field check fails. It matters because a client could
+    # leave out a required field by mistake.
+    text = '{"type": "hello", "color": "red"}'
+
+    with pytest.raises(BadMessage):
+        parse_client_message(text)
+
+
+def test_parse_wrong_value_raises_bad_message():
+    # A move whose "dir" is 2. The only allowed values are -1, 0 and 1, so 2 is
+    # a wrong value in an otherwise complete message: the type is known and no
+    # field is missing. It matters because dir controls the paddle, and a client
+    # must not be able to ask for more than one step in either direction.
+    # Literal[-1, 0, 1] in messages.py is what stops it.
+    text = '{"type": "move", "dir": 2}'
+
+    with pytest.raises(BadMessage):
+        parse_client_message(text)
+
+
+def test_parse_valid_move():
+    text = '{"type": "move", "dir": -1}'
+
+    message = parse_client_message(text)
+
+    # The union must pick the right class from the "type" field.
+    assert isinstance(message, Move)
+    # The value must survive parsing. -1 means toward the left of the sender's
+    # own screen.
+    assert message.dir == -1
+
+
+# Runs once per case, and pytest reports each case on its own line, so a
+# failure names the message type that broke.
+@pytest.mark.parametrize(
+    "type_name, expected_class",
+    [
+        ("invite_cancel", InviteCancel),
+        ("swing", Swing),
+        ("rematch", Rematch),
+        ("leave_match", LeaveMatch),
+        ("pong", Pong),
+    ],
+)
+def test_parse_message_with_no_fields(type_name, expected_class):
+    # These five messages carry nothing but "type", so one test covers them.
+    # json.dumps builds the text, so no quote or brace is typed by hand.
+    text = json.dumps({"type": type_name})
+
+    message = parse_client_message(text)
+
+    # The union must pick the right class for this type string.
+    assert isinstance(message, expected_class)
+
+
+def test_parse_valid_invite_response():
+    text = json.dumps({"type": "invite_response", "from": "p1", "accept": True})
+
+    message = parse_client_message(text)
+
+    assert isinstance(message, InviteResponse)
+    assert message.from_id == "p1"
+    assert message.accept is True

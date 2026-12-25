@@ -19,7 +19,9 @@ from app.protocol.parse import BadMessage, parse_client_message
 def test_parse_valid_hello():
     text = '{"type": "hello", "name": "Mike", "color": "red"}'
 
+    print(f"test_parse.py: Parsing text: {text}")
     message = parse_client_message(text)
+    print(f"test_parse.py: Parsed message: {message}")
 
     # The union must pick the right class from the "type" field.
     assert isinstance(message, Hello)
@@ -34,11 +36,14 @@ def test_parse_text_that_is_not_json_raises_bad_message():
     # Plain words, not JSON. This is the first of the two kinds of bad input:
     # it fails at the JSON step, before any field is checked.
     text = "this is not json"
+    print(f"test_parse.py: Parsing bad text: {text}")
 
     # The test passes only if BadMessage is raised inside the block. If nothing
     # is raised, or a different exception is, the test fails.
     with pytest.raises(BadMessage):
         parse_client_message(text)
+
+    print("test_parse.py: BadMessage was raised as expected")
 
 
 def test_parse_unknown_type_raises_bad_message():
@@ -47,9 +52,12 @@ def test_parse_unknown_type_raises_bad_message():
     # pick a class. It matters because a client could send a message type that
     # exists only on the server side, or one that was misspelled.
     text = '{"type": "zzz"}'
+    print(f"test_parse.py: Parsing bad text: {text}")
 
     with pytest.raises(BadMessage):
         parse_client_message(text)
+
+    print("test_parse.py: BadMessage was raised as expected")
 
 
 def test_parse_missing_field_raises_bad_message():
@@ -58,9 +66,12 @@ def test_parse_missing_field_raises_bad_message():
     # Hello, and then the field check fails. It matters because a client could
     # leave out a required field by mistake.
     text = '{"type": "hello", "color": "red"}'
+    print(f"test_parse.py: Parsing bad text: {text}")
 
     with pytest.raises(BadMessage):
         parse_client_message(text)
+
+    print("test_parse.py: BadMessage was raised as expected")
 
 
 def test_parse_wrong_value_raises_bad_message():
@@ -70,15 +81,20 @@ def test_parse_wrong_value_raises_bad_message():
     # must not be able to ask for more than one step in either direction.
     # Literal[-1, 0, 1] in messages.py is what stops it.
     text = '{"type": "move", "dir": 2}'
+    print(f"test_parse.py: Parsing bad text: {text}")
 
     with pytest.raises(BadMessage):
         parse_client_message(text)
+
+    print("test_parse.py: BadMessage was raised as expected")
 
 
 def test_parse_valid_move():
     text = '{"type": "move", "dir": -1}'
 
+    print(f"test_parse.py: Parsing text: {text}")
     message = parse_client_message(text)
+    print(f"test_parse.py: Parsed message: {message}")
 
     # The union must pick the right class from the "type" field.
     assert isinstance(message, Move)
@@ -104,7 +120,9 @@ def test_parse_message_with_no_fields(type_name, expected_class):
     # json.dumps builds the text, so no quote or brace is typed by hand.
     text = json.dumps({"type": type_name})
 
+    print(f"test_parse.py: Parsing text: {text}")
     message = parse_client_message(text)
+    print(f"test_parse.py: Parsed message: {message}")
 
     # The union must pick the right class for this type string.
     assert isinstance(message, expected_class)
@@ -113,7 +131,9 @@ def test_parse_message_with_no_fields(type_name, expected_class):
 def test_parse_valid_invite_response():
     text = json.dumps({"type": "invite_response", "from": "p1", "accept": True})
 
+    print(f"test_parse.py: Parsing text: {text}")
     message = parse_client_message(text)
+    print(f"test_parse.py: Parsed message: {message}")
 
     assert isinstance(message, InviteResponse)
     assert message.from_id == "p1"
@@ -123,7 +143,9 @@ def test_parse_valid_invite_response():
 def test_parse_valid_invite():
     text = json.dumps({"type": "invite", "to": "p2"})
 
+    print(f"test_parse.py: Parsing text: {text}")
     message = parse_client_message(text)
+    print(f"test_parse.py: Parsed message: {message}")
 
     # The union must pick Invite, not InviteCancel: "invite" carries a target,
     # "invite_cancel" carries nothing.

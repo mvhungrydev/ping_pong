@@ -1,7 +1,7 @@
 import asyncio
 import json
 
-from app.protocol.messages import Error
+from app.protocol.messages import Error, InviteIncoming
 from app.protocol.send_message import send_message
 
 
@@ -12,8 +12,6 @@ class FakeWebSocket:
         self.sent = []
 
     async def send_text(self, text: str):
-        # TODO: print what is being recorded, then append `text` to self.sent.
-        # This must be `async def`: the helper will `await` it.
         print(f"FakeWebSocket: recording text: {text}")
         self.sent.append(text)
 
@@ -34,3 +32,22 @@ def test_send_message_sends_error_as_json():
     assert (message_data["code"] == "bad_message"
             ), f"Expected code 'bad_message', got {message_data['code']}"
 
+
+
+def test_send_message_writes_from_not_from_id():
+    print("test_send.py: Building an invite_incoming message")
+    fake = FakeWebSocket()
+    print("test_send.py: Creating invite_incoming message with from_id='abc'")
+    invite = InviteIncoming(from_id="abc", name="Mike", expires_in=30)
+    asyncio.run(send_message(fake, invite))
+    # Count first, so an empty list fails with this message and not IndexError.
+    assert len(fake.sent) == 1, f"Expected 1 message sent, got {len(fake.sent)}"
+    data = json.loads(fake.sent[0])
+    assert (
+        data["from"] == "abc"
+    ), f"Expected 'from' to be 'abc', got {data['from']}"
+    # The comma goes AFTER the closing parenthesis. Inside it, this would be a
+    # tuple, which is always true, and the assert could never fail.
+    assert (
+        "from_id" not in data
+    ), f"Expected 'from_id' not in data, but it was present: {data}"

@@ -2,6 +2,7 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
 from app.protocol.messages import Error
 from app.protocol.parse import BadMessage, parse_client_message
+from app.protocol.send_message import send_message
 
 router = APIRouter()
 
@@ -34,7 +35,7 @@ async def websocket_endpoint(websocket: WebSocket):
                 print("ws.py: Sending bad_message error to the client")
                 # A fixed sentence, so nothing the client sent is echoed back.
                 error = Error(code="bad_message", message="Message was not valid")
-                await websocket.send_text(error.model_dump_json())
+                await send_message(websocket, error)
     except WebSocketDisconnect:
         # The client went away. That is normal, not an error, so end quietly.
         print("WebSocket connection closed")

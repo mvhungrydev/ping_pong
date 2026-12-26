@@ -29,6 +29,8 @@ def test_send_message_sends_error_as_json():
     # type == "error" and code == "bad_message".
     message_data = json.loads(fake.sent[0])
     print(f"test_send.py: Parsed message data: {message_data}")
-    assert message_data["type"] == "error", f"Expected type 'error', got {message_data['type']}"
-    assert message_data["code"] == "bad_message", f"Expected code 'bad_message', got {message_data['code']}"
+    assert (message_data["type"] == "error"
+            ), f"Expected type 'error', got {message_data['type']}"
+    assert (message_data["code"] == "bad_message"
+            ), f"Expected code 'bad_message', got {message_data['code']}"
 

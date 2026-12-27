@@ -183,7 +183,7 @@ Client to server:
 
 | Type | Fields | Purpose |
 |---|---|---|
-| hello | name, color, session_token (optional) | Join the lobby, or resume a seat with a stored token |
+| hello | name, color (optional; an unknown or missing color becomes red), session_token (optional) | Join the lobby, or resume a seat with a stored token |
 | invite | to | Invite an idle player |
 | invite_cancel | none | Withdraw the outgoing invite |
 | invite_response | from, accept | Accept or decline an incoming invite |

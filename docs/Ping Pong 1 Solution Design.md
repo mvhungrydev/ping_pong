@@ -199,7 +199,7 @@ Server to client:
 |---|---|---|
 | welcome | player_id, session_token, resumed, rules | Confirms the join; rules carries the points to win and win margin so the lobby texts can show them |
 | error | code, message | Codes: name_taken, invalid_name, player_busy, lobby_full, session_replaced, rate_limited, bad_message, not_joined, invalid_target, no_invite, not_in_match, idle_timeout |
-| lobby | players: list of id, name, color, status | Full lobby list, sent on every change |
+| lobby | players: list of player_id, name, color, status | Full lobby list, sent on every change |
 | invite_sent | to, expires_in | Tells the inviter the invite was delivered and how long it lasts |
 | invite_incoming | from, name, expires_in | Shows the invite popup |
 | invite_update | status | Declined, expired or cancelled |

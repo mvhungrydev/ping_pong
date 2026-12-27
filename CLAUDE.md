@@ -88,17 +88,17 @@ timeout). When running such tests yourself, wrap them in
 
 - Story 1.1 (project skeleton): done. Mike still has to tick the last
   Definition of done box (explain why physics must not import web).
-- Story 1.2 (WebSocket endpoint and message models): steps 1 to 6 done (22
-  tests pass, ruff clean). `send_message` in `app/protocol/send_message.py`
-  turns any server model into JSON, and `ws.py` uses it. Mike compared all 24
-  messages with the protocol tables by eye and found no differences.
-  **Next: step 7**, `tests/protocol/test_tables.py` (an outline so far, not yet
-  committed) turns that comparison into a repeatable test, built one piece at a
-  time: first the `field_names` helper with a Red check on `Hello`, then the
-  client table, then the server table. After that: run pytest and ruff, tick
-  the Definition of done boxes, and tick 1.2 in `docs/stories/README.md`.
-- Possible new stories from the review: `lobby` uses `id` where `welcome` uses
+- Story 1.2 (WebSocket endpoint and message models): all code is done and
+  committed (24 tests pass, ruff clean). `send_message` in
+  `app/protocol/send_message.py` turns any server model into JSON and `ws.py`
+  uses it. `tests/protocol/test_tables.py` checks every model's field names
+  against the protocol tables (the table test covers field names only, not
+  types or value sets). **Left to do for 1.2:** Mike decides what to write down
+  as new stories (the "left undone" Definition of done box), then ticks 1.2 in
+  `docs/stories/README.md`. Candidates: `lobby` uses `id` where `welcome` uses
   `player_id`, and `move.dir` edge cases (`true`, `1.0`) for story 5.4.
+- **Next story: 1.3 (join the lobby)**, the first with real behaviour: in-memory
+  lobby state and the `hello` handler.
 - Shortcuts so far: `pmc`, `pmco`, `rmpc` (his prints only), `rmt`, `rmc`,
   `cmc`, `umtc` (update tracker and context), `pm-comments`.
 - Known and harmless: pytest prints a `StarletteDeprecationWarning` about

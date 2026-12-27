@@ -84,7 +84,7 @@ Goal: players can connect, pick a name and color, and see each other online. Che
 
 **As a** player, **I want** to see who is online and their status, **so that** I know whom I can invite.
 
-- Given players are online, when a player joins, leaves or changes status, then every connected player receives a `lobby` message with the full list of id, name, color and status.
+- Given players are online, when a player joins, leaves or changes status, then every connected player receives a `lobby` message with the full list of player_id, name, color and status.
 - Given a new player has just joined, then their first message after `welcome` is the current `lobby` list, which includes themselves.
 - Statuses are one of `idle`, `inviting`, `invited` and `playing`.
 - Given four players online, then each receives all four entries and no data about matches in progress other than the status.

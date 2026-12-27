@@ -3,6 +3,7 @@ from typing import get_args
 from app.protocol.messages import (
     Ball,
     ClientMessage,
+    Error,
     LobbyPlayer,
     MatchConfig,
     Paddle,
@@ -31,6 +32,18 @@ def models_by_type(union):
     classes = get_args(get_args(union)[0])
     # Each class has one allowed `type` value, stored as its default.
     return {cls.model_fields["type"].default: cls for cls in classes}
+
+def allowed_values(message_class, field_name):
+    # The table lists the allowed values for a field, which is a closed set of
+    # strings or numbers. Pydantic uses Literal to enforce that, so the allowed
+    # values are in the Literal's args.
+    print(
+        "test_tables.py: Reading the allowed values of "
+        f"{field_name} in {message_class.__name__}"
+    )
+    schema = set(get_args(message_class.model_fields[field_name].annotation))
+    print(f"test_tables.py: Allowed values found: {schema}")
+    return schema
 
 
 # Client to server, copied from the table (9 messages).
@@ -154,5 +167,43 @@ def test_nested_models_match_tables():
         actual = field_names(model_class)
         assert actual == expected, (
             f"{model_class.__name__}: fields differ. "
+            f"Only in model: {actual - expected}. Only in table: {expected - actual}"
+        )
+
+
+
+# The closed sets the protocol table names. The values are copied from the DOC,
+# not from messages.py, or the test would only check the code against itself.
+# error.code is the error row of the Solution Design (12 codes).
+VALUE_TABLE = {
+    (Error, "code"): {
+        "name_taken",
+        "invalid_name",
+        "player_busy",
+        "lobby_full",
+        "session_replaced",
+        "rate_limited",
+        "bad_message",
+        "not_joined",
+        "invalid_target",
+        "no_invite",
+        "not_in_match",
+        "idle_timeout"
+    },
+}
+
+
+def test_value_sets_match_tables():
+    print("test_tables.py: Checking the value sets")
+    for (model_class, field_name), expected in VALUE_TABLE.items():
+        print(f"Expected values for model {model_class.__name__} : FieldName {field_name}: Expected {expected}")
+        print(
+            f"test_tables.py: Checking allowed values of {field_name} "
+            f"in {model_class.__name__}"
+        )
+        actual = allowed_values(model_class, field_name)
+        print(f"Actual values for model {model_class.__name__} : FieldName {field_name}: Actual {actual}")
+        assert actual == expected, (
+            f"{model_class.__name__}.{field_name}: allowed values differ. "
             f"Only in model: {actual - expected}. Only in table: {expected - actual}"
         )

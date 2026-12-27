@@ -64,7 +64,9 @@ class Message(BaseModel):
 class Hello(Message):
     type: Literal["hello"] = "hello"
     name: str
-    color: Color
+    # Any text, or missing. The parser does not check it against the palette:
+    # the lobby replaces an unknown or missing color with the default.
+    color: str | None = None
     # Present only when resuming a seat or rejoining after a dropped socket.
     session_token: str | None = None
 

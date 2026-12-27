@@ -175,3 +175,41 @@ def test_parse_move_dir_that_is_not_an_integer_raises_bad_message(dir_json):
         parse_client_message(text)
 
     print("test_parse.py: BadMessage was raised as expected")
+
+
+def test_parse_hello_without_color_gives_none():
+    # The color is optional: a client may leave it out, and the palette
+    # function picks the default later.
+    text = '{"type": "hello", "name": "Mike"}'
+
+    print(f"test_parse.py: Parsing text: {text}")
+    message = parse_client_message(text)
+    print(f"test_parse.py: Parsed message: {message}")
+
+    assert isinstance(message, Hello)
+    assert message.color is None
+
+
+def test_parse_hello_with_unknown_color_keeps_the_value():
+    # The parser only accepts the text. Replacing an unknown color with the
+    # default is the job of the palette function, not the parser.
+    text = '{"type": "hello", "name": "Mike", "color": "chartreuse"}'
+
+    print(f"test_parse.py: Parsing text: {text}")
+    message = parse_client_message(text)
+    print(f"test_parse.py: Parsed message: {message}")
+
+    assert isinstance(message, Hello)
+    assert message.color == "chartreuse"
+
+
+def test_parse_hello_with_non_string_color_raises_bad_message():
+    # A number is not text at all, so it is still refused. Pydantic does not
+    # turn an int into a string, and this guards the loosened type.
+    text = '{"type": "hello", "name": "Mike", "color": 5}'
+
+    print(f"test_parse.py: Parsing bad text: {text}")
+    with pytest.raises(BadMessage):
+        parse_client_message(text)
+
+    print("test_parse.py: BadMessage was raised as expected")

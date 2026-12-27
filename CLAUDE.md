@@ -9,10 +9,9 @@ user's global `~/.claude/CLAUDE.md` (shortcuts, teaching mode, working style).
 ## How to work with Mike on this project
 
 - **Mike writes all the backend code himself.** Teach, explain, review. Write
-  code only when he uses a trigger: `pmc <thing>` (full code), `pmco <thing>`
-  (outline with `pass` bodies and TODO comments). Scaffolding (empty folders
-  and files) is always fine. Other shortcuts: `rmt` (run tests), `rmc` (review),
-  `cmc` (commit my code), `pm-comments`.
+  code only when he uses a trigger: `pmc` (full code) or `pmco` (outline). The
+  full list is in the Shortcuts section below. Scaffolding (empty folders and
+  files) is always fine.
 - **Describe every step in as much detail as possible**: what to do, why, the
   expected result (including the expected Red failure), common mistakes.
 - **One small piece at a time.** He works "segment by segment"; give only the
@@ -28,6 +27,23 @@ user's global `~/.claude/CLAUDE.md` (shortcuts, teaching mode, working style).
 - Keep the docs in sync when a decision changes. Surface design conflicts as
   one multiple-choice question at a time.
 - Commit only when asked (`cmc`), push only when he says so.
+
+## Shortcuts
+
+Mike types these instead of full requests. They apply on top of the rules above.
+A shortcut with no target (just `pmc` or `pmco`) means the sub-step you most
+recently gave him. A typo such as `rpmc` or `pmpc` means `rmpc`.
+
+| Shortcut | What to do |
+|---|---|
+| `pmc <thing>` | Write the full code for `<thing>`. Show the Red first when it is a fix for a test. |
+| `pmco <thing>` | Write an outline: `pass` bodies and TODO comments, no logic. |
+| `rmpc` | Write only his print statements and their comments, in his print style. Do not touch the logic. If nothing is missing, say so and change nothing. |
+| `rmt` | Run the tests (and `ruff check`), with a timeout so a hung WebSocket test cannot block. Report the real output: the count, and the reason for any failure. |
+| `rmc` | Review his code: bugs first, then style and ruff, then what is good. Do not edit it. |
+| `cmc` | Commit his changes. Check ruff and pytest first and say if either fails. Separate commits for code and for docs when both changed. End the message with the attribution line. Never push. |
+| `umtc` | Update his tracker and context: tick the finished boxes in the current story file (only what is verified, after a fresh pytest and ruff run), tick the story in `docs/stories/README.md` once it is done, and refresh "Where we are" below. Do not commit. |
+| `pm-comments` | Not defined yet. Ask him what it should do, then write it here. |
 
 ## Layout
 
@@ -98,9 +114,15 @@ timeout). When running such tests yourself, wrap them in
   `player_id`; `move.dir` is a strict integer (-1, 0, 1); extra fields in client
   messages are ignored; field types and the `Color` and `PlayerStatus` sets are
   not in the table test.
-- **Next story: 1.3 (join the lobby)**, the first with real behaviour: in-memory
-  lobby state and the `hello` handler.
-- Shortcuts so far: `pmc`, `pmco`, `rmpc` (his prints only), `rmt`, `rmc`,
-  `cmc`, `umtc` (update tracker and context), `pm-comments`.
+- **Current story: 1.3 (join the lobby)**, the first with real behaviour.
+  Step 1 (design) is decided and written in the story Notes: plain `Player`
+  class in `app/lobby/player.py`; `join` is a plain `def` that returns a result
+  with `reply` and `player`; config is a class in `app/config.py` passed into
+  the lobby; `clean_name(raw, max_length)` returns the cleaned name or `None`;
+  `Hello.color` becomes optional and a bad color falls back to red (change in
+  step 3). **Resume at step 2a:** the first Red, a parametrized test of
+  accepted names in `tests/lobby/test_names.py` (expected failure:
+  `ModuleNotFoundError: No module named 'app.lobby.names'`). The step 1 boxes
+  in the story file are still unticked (run `umtc`).
 - Known and harmless: pytest prints a `StarletteDeprecationWarning` about
   `httpx`; the mockup pages reference a missing `support.js`.

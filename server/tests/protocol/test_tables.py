@@ -1,6 +1,16 @@
 from typing import get_args
 
-from app.protocol.messages import ClientMessage, ServerMessage
+from app.protocol.messages import (
+    Ball,
+    ClientMessage,
+    LobbyPlayer,
+    MatchConfig,
+    Paddle,
+    Paddles,
+    Rules,
+    Score,
+    ServerMessage,
+)
 
 # The two protocol tables in docs/Ping Pong 1 Solution Design.md are the source
 # of truth. These tests copy each table's field names, so a model that drifts
@@ -94,3 +104,55 @@ def test_server_table_matches_models():
     count = len(SERVER_TABLE)
     assert count == 15, f"Expected 15 server messages, got {count}"
     check_table(SERVER_TABLE, ServerMessage)
+
+
+# Nested shapes, which the two message tables above do not reach. Start with
+# LobbyPlayer: it is the model whose id to player_id rename slipped past.
+# The keys are the model CLASSES, not names, so field_names can read them.
+# LobbyPlayer comes from the lobby row of the Solution Design table.
+# The other shapes come from the "Nested shapes" table under the protocol tables
+# in the Solution Design. The names are copied from THAT table, not from
+# messages.py, or the test would only check the code against itself.
+NESTED_TABLE = {
+    LobbyPlayer: {"player_id", "name", "color", "status"},
+    Rules: {"points_to_win", "win_margin"},
+    Ball: {"x", "y"},
+    Paddle: {"x", "swinging"},
+    Paddles: {"p1", "p2"},
+    Score: {"p1", "p2"},
+    # The 21 values of the Game spec values table, one field each.
+    MatchConfig: {
+        "table_width",
+        "table_length",
+        "paddle_width",
+        "paddle_speed",
+        "ball_radius",
+        "ball_start_speed",
+        "speed_up",
+        "max_ball_speed",
+        "swing_window_ms",
+        "swing_cooldown_ms",
+        "hit_reach",
+        "max_return_angle",
+        "timing_bonus",
+        "paddle_line_1",
+        "paddle_line_2",
+        "serve_offset",
+        "serve_timeout_s",
+        "point_pause_s",
+        "points_to_win",
+        "win_margin",
+        "countdown_s",
+    },
+}
+
+
+def test_nested_models_match_tables():
+    print("test_tables.py: Checking the nested models")
+    for model_class, expected in NESTED_TABLE.items():
+        print(f"test_tables.py: Checking {model_class.__name__}")
+        actual = field_names(model_class)
+        assert actual == expected, (
+            f"{model_class.__name__}: fields differ. "
+            f"Only in model: {actual - expected}. Only in table: {expected - actual}"
+        )

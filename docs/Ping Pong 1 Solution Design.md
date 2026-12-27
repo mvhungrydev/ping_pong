@@ -213,6 +213,20 @@ Server to client:
 | rematch_update | status (offered, left, expired) | The opponent offered a rematch, left, or the 20 s offer ran out |
 | ping | none | Heartbeat |
 
+Nested shapes used inside those messages (these have no `type` field):
+
+| Shape | Fields | Used in |
+|---|---|---|
+| rules | points_to_win, win_margin | welcome |
+| player | player_id, name, color, status | each entry of lobby players |
+| ball | x, y | state |
+| paddle | x, swinging | state, inside paddles |
+| paddles | p1, p2 (each a paddle) | state |
+| score | p1, p2 | state, point, match_end |
+| config | table_width, table_length, paddle_width, paddle_speed, ball_radius, ball_start_speed, speed_up, max_ball_speed, swing_window_ms, swing_cooldown_ms, hit_reach, max_return_angle, timing_bonus, paddle_line_1, paddle_line_2, serve_offset, serve_timeout_s, point_pause_s, points_to_win, win_margin, countdown_s | match_start |
+
+The config fields are the Game spec values table above, one field per value; the table and paddle lines each give two. Names ending in `_ms` are milliseconds and names ending in `_s` are seconds. `speed_up` and `timing_bonus` are fractions, so 0.08 means 8%.
+
 ## Interface design
 
 A realistic top-down table tennis look: a classic blue table with white lines, spotlit in a dark room, built from pre-rendered images.

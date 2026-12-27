@@ -57,7 +57,7 @@ def test_send_message_sends_lobby_with_nested_players():
     print("test_send.py: Building a lobby message and a fake websocket")
     fake = FakeWebSocket()
     print("test_send.py: Creating a lobby with one nested player")
-    player = LobbyPlayer(id="p1", name="Mike", color="red", status="idle")
+    player = LobbyPlayer(player_id="p1", name="Mike", color="red", status="idle")
     lobby = Lobby(players=[player])
 
     print("test_send.py: Sending the lobby through send_message")

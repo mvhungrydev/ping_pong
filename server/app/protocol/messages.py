@@ -1,6 +1,6 @@
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, TypeAdapter
 
 # ---------------------------------------------------------------------------
 # Shared value types. Each one is a closed set of allowed values, so Pydantic
@@ -87,7 +87,9 @@ class InviteResponse(Message):
 class Move(Message):
     type: Literal["move"] = "move"
     # As seen on the sender's own screen; the server flips it for player 2.
-    dir: Literal[-1, 0, 1]
+    # StrictInt refuses true, false and 1.0, which a Literal[-1, 0, 1] let
+    # through as 1, 0 and 1. ge/le keep the value to -1, 0 or 1.
+    dir: Annotated[StrictInt, Field(ge=-1, le=1)]
 
 
 class Swing(Message):
@@ -136,7 +138,7 @@ class Rules(BaseModel):
 
 
 class LobbyPlayer(BaseModel):
-    id: str
+    player_id: str
     name: str
     color: Color
     status: PlayerStatus

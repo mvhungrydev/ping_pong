@@ -152,3 +152,25 @@ def test_parse_valid_invite():
     assert isinstance(message, Invite)
     # The value must survive parsing.
     assert message.to == "p2"
+
+
+# Runs once per case. The dir value is written as raw JSON text on purpose:
+# Python would turn True and 1.0 into other values before they reach the parser.
+@pytest.mark.parametrize(
+    "dir_json",
+    ["true", "false", "1.0", "0.0"],
+    ids=["true", "false", "float_one", "float_zero"],
+)
+def test_parse_move_dir_that_is_not_an_integer_raises_bad_message(dir_json):
+    # An f-string, not json.dumps: json.dumps would take a Python value, and
+    # the whole point is to send these exact characters.
+    text = f'{{"type": "move", "dir": {dir_json}}}'
+    print(f"test_parse.py: Parsing bad text: {text}")
+
+    # Why this matters: true, false and 1.0 look like 1, 0 and 1 to Python, but
+    # a real client only ever sends integers, so anything else is a buggy or
+    # hostile client.
+    with pytest.raises(BadMessage):
+        parse_client_message(text)
+
+    print("test_parse.py: BadMessage was raised as expected")

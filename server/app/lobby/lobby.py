@@ -1,0 +1,62 @@
+import secrets
+
+from app.config import Config
+from app.lobby.colors import clean_color
+from app.lobby.names import clean_name
+from app.lobby.player import Player
+from app.protocol.messages import Error, Rules, Welcome
+
+
+class JoinResult:
+    # TODO: __init__(self, reply, player) that stores both.
+    #   reply is a Welcome or an Error; the endpoint sends it.
+    #   player is the new Player, or None when the join was refused.
+    def __init__(self, reply, player):
+        self.reply = reply
+        self.player = player
+
+
+class Lobby:
+    def __init__(self, config: Config):
+        self.config = config
+        self.players = {}
+
+    # TODO: join(self, raw_name, raw_color) -> JoinResult. A plain def, NOT
+    #       async: nothing between the name check and the store may await.
+    #   1. Clean the name with clean_name(raw_name, config.max_name_length).
+    #      If None: return JoinResult(Error invalid_name, None).
+    #   2. If a player already online has the same name (compare with
+    #      casefold(), on the cleaned names): return name_taken, None.
+    #   3. Pick the color with clean_color(raw_color, config.palette,
+    #      config.default_color).
+    #   4. Make a player id and a token (secrets.token_urlsafe for the token).
+    #   5. Build the Player, store it, and return JoinResult(Welcome(...,
+    #      resumed=False, rules=Rules from config), player).
+    # Error messages are fixed sentences: never echo the client's name.
+    def join(self, raw_name, raw_color) -> JoinResult:
+        cleaned_name = clean_name(raw_name, self.config.max_name_length)
+        if cleaned_name is None:
+            return JoinResult(Error(code="invalid_name", message="Invalid name"), None)
+
+        for player in self.players.values():
+            if player.name.casefold() == cleaned_name.casefold():
+                return JoinResult(
+                    Error(code="name_taken", message="Name already taken"), None
+                )
+
+        color = clean_color(raw_color, self.config.palette, self.config.default_color)
+        player_id = secrets.token_urlsafe(8)
+        token = secrets.token_urlsafe(16)
+        new_player = Player(id=player_id, name=cleaned_name, color=color, token=token)
+        self.players[player_id] = new_player
+
+        welcome_message = Welcome(
+            player_id=player_id,
+            session_token=token,
+            resumed=False,
+            rules=Rules(
+                points_to_win=self.config.points_to_win,
+                win_margin=self.config.win_margin,
+            ),
+        )
+        return JoinResult(reply=welcome_message, player=new_player)

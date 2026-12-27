@@ -88,15 +88,16 @@ timeout). When running such tests yourself, wrap them in
 
 - Story 1.1 (project skeleton): done. Mike still has to tick the last
   Definition of done box (explain why physics must not import web).
-- Story 1.2 (WebSocket endpoint and message models): all code is done and
-  committed (24 tests pass, ruff clean). `send_message` in
-  `app/protocol/send_message.py` turns any server model into JSON and `ws.py`
-  uses it. `tests/protocol/test_tables.py` checks every model's field names
-  against the protocol tables (the table test covers field names only, not
-  types or value sets). **Left to do for 1.2:** Mike decides what to write down
-  as new stories (the "left undone" Definition of done box), then ticks 1.2 in
-  `docs/stories/README.md`. Candidates: `lobby` uses `id` where `welcome` uses
-  `player_id`, and `move.dir` edge cases (`true`, `1.0`) for story 5.4.
+- Story 1.2 (WebSocket endpoint and message models): done and ticked (30 tests
+  pass, ruff clean). `send_message` in `app/protocol/send_message.py` turns any
+  server model into JSON and `ws.py` uses it. `tests/protocol/test_tables.py`
+  checks the field names of all 24 messages, the nested shapes (the "Nested
+  shapes" table in the Solution Design) and the value sets of `error.code`,
+  `state.phase`, `invite_update.status`, `match_end.reason` and
+  `rematch_update.status`. Decisions are in the story Notes: a lobby player is
+  `player_id`; `move.dir` is a strict integer (-1, 0, 1); extra fields in client
+  messages are ignored; field types and the `Color` and `PlayerStatus` sets are
+  not in the table test.
 - **Next story: 1.3 (join the lobby)**, the first with real behaviour: in-memory
   lobby state and the `hello` handler.
 - Shortcuts so far: `pmc`, `pmco`, `rmpc` (his prints only), `rmt`, `rmc`,

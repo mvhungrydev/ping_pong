@@ -8,7 +8,7 @@ Local first: Epics 1 to 5 and story 6.1 are built and checked on your machine. A
 ## Epic 1: Server foundation and lobby
 
 - [x] [1.1 Project skeleton](1.1-project-skeleton.md)
-- [ ] [1.2 WebSocket endpoint and message models](1.2-websocket-endpoint-and-message-models.md)
+- [x] [1.2 WebSocket endpoint and message models](1.2-websocket-endpoint-and-message-models.md)
 - [ ] [1.3 Join the lobby](1.3-join-the-lobby.md)
 - [ ] [1.4 Live lobby list](1.4-live-lobby-list.md)
 - [ ] [1.5 Heartbeat and disconnect cleanup](1.5-heartbeat-and-disconnect-cleanup.md)

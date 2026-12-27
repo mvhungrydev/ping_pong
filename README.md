@@ -1,4 +1,4 @@
-# Ping Pong
+# Virtual Ping Pong
 
 A multiplayer table tennis game for the browser. Players enter a name, see who is online, invite each other, and play a real-time match. The server runs all the physics and scoring, so both players always see the same game.
 

@@ -57,10 +57,12 @@ ping_pong/
     │   ├── main.py      creates the FastAPI app, includes the routers
     │   ├── web/         HTTP and WebSocket routes (health.py, ws.py)
     │   ├── protocol/    messages.py (24 Pydantic models), parse.py
-    │   ├── lobby/       (empty so far)
+    │   ├── config.py    Config class (rules, name limit, palette, default color)
+    │   ├── lobby/       names.py, colors.py, player.py, lobby.py (Lobby.join)
     │   ├── match/       (empty so far)
     │   └── physics/     pure maths; must NOT import web, lobby or match
-    ├── tests/           web/ and protocol/ (unique test file names, no __init__)
+    ├── tests/           web/, protocol/, lobby/ and test_config.py (unique test
+    │                    file names, no __init__)
     ├── pytest.ini       testpaths = tests, pythonpath = .
     ├── ruff.toml        line-length 88, py314, rules E F I B UP
     └── requirements.txt every dependency pinned (Python 3.14)
@@ -115,14 +117,16 @@ timeout). When running such tests yourself, wrap them in
   messages are ignored; field types and the `Color` and `PlayerStatus` sets are
   not in the table test.
 - **Current story: 1.3 (join the lobby)**, the first with real behaviour.
-  Step 1 (design) is decided and written in the story Notes: plain `Player`
-  class in `app/lobby/player.py`; `join` is a plain `def` that returns a result
-  with `reply` and `player`; config is a class in `app/config.py` passed into
-  the lobby; `clean_name(raw, max_length)` returns the cleaned name or `None`;
-  `Hello.color` becomes optional and a bad color falls back to red (change in
-  step 3). **Resume at step 2a:** the first Red, a parametrized test of
-  accepted names in `tests/lobby/test_names.py` (expected failure:
-  `ModuleNotFoundError: No module named 'app.lobby.names'`). The step 1 boxes
-  in the story file are still unticked (run `umtc`).
+  Steps 1 to 4 are done and ticked (76 tests pass, ruff clean, all committed):
+  `clean_name` (`app/lobby/names.py`), `clean_color` (`app/lobby/colors.py`),
+  `Config` (`app/config.py`), `Player` (`app/lobby/player.py`, repr hides the
+  token) and `Lobby.join` (`app/lobby/lobby.py`, plain `def`, no `await`,
+  returns a `JoinResult` with `reply` and `player`). `Hello.color` is now
+  `str | None`. The decisions are in the story Notes. **Resume at step 5:**
+  connect the lobby to `/ws` with `TestClient` tests (`hello` gives `welcome`,
+  `name_taken`, `invalid_name`, and `not_joined` for any message before
+  `hello`), then wire `ws.py`. Open design question first: where the shared
+  `Lobby` lives so every test starts with an empty one. The acceptance
+  criteria and step 5 and 6 boxes are still unticked.
 - Known and harmless: pytest prints a `StarletteDeprecationWarning` about
   `httpx`; the mockup pages reference a missing `support.js`.

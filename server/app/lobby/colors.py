@@ -1,0 +1,9 @@
+def clean_color(raw, palette, default_color):
+    # Only an exact match is kept. None is simply "not in the palette", so a
+    # missing color needs no special case.
+    if raw in palette:
+        return raw
+
+    # The value the client sent is never returned or stored, only the default.
+    print(f"colors.py: Replacing color {raw!r} with the default {default_color!r}")
+    return default_color

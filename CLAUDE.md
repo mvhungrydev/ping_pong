@@ -88,12 +88,18 @@ timeout). When running such tests yourself, wrap them in
 
 - Story 1.1 (project skeleton): done. Mike still has to tick the last
   Definition of done box (explain why physics must not import web).
-- Story 1.2 (WebSocket endpoint and message models): steps 1 to 5 done in code
-  (19 tests pass, ruff clean). The 15 server messages exist in `messages.py`.
-  **Next: step 6**, a send helper that turns any server model into JSON so the
-  endpoint stops building JSON by hand, with tests; then step 7, the final
-  check of the code against the protocol tables.
-- Mike should tick the 1.2 step 2 to 5 boxes in
-  `docs/stories/1.2-websocket-endpoint-and-message-models.md`.
+- Story 1.2 (WebSocket endpoint and message models): steps 1 to 6 done (22
+  tests pass, ruff clean). `send_message` in `app/protocol/send_message.py`
+  turns any server model into JSON, and `ws.py` uses it. Mike compared all 24
+  messages with the protocol tables by eye and found no differences.
+  **Next: step 7**, `tests/protocol/test_tables.py` (an outline so far, not yet
+  committed) turns that comparison into a repeatable test, built one piece at a
+  time: first the `field_names` helper with a Red check on `Hello`, then the
+  client table, then the server table. After that: run pytest and ruff, tick
+  the Definition of done boxes, and tick 1.2 in `docs/stories/README.md`.
+- Possible new stories from the review: `lobby` uses `id` where `welcome` uses
+  `player_id`, and `move.dir` edge cases (`true`, `1.0`) for story 5.4.
+- Shortcuts so far: `pmc`, `pmco`, `rmpc` (his prints only), `rmt`, `rmc`,
+  `cmc`, `umtc` (update tracker and context), `pm-comments`.
 - Known and harmless: pytest prints a `StarletteDeprecationWarning` about
   `httpx`; the mockup pages reference a missing `support.js`.

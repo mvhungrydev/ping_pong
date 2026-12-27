@@ -4,13 +4,17 @@ from app.protocol.messages import (
     Ball,
     ClientMessage,
     Error,
+    InviteUpdate,
     LobbyPlayer,
     MatchConfig,
+    MatchEnd,
     Paddle,
     Paddles,
+    RematchUpdate,
     Rules,
     Score,
     ServerMessage,
+    State,
 )
 
 # The two protocol tables in docs/Ping Pong 1 Solution Design.md are the source
@@ -188,21 +192,38 @@ VALUE_TABLE = {
         "invalid_target",
         "no_invite",
         "not_in_match",
-        "idle_timeout"
+        "idle_timeout",
     },
+    # Copied from the DOC (state, invite_update, match_end and rematch_update rows).
+    (State, "phase"): {
+        "countdown",
+        "serve",
+        "rally",
+        "point_pause",
+        "paused",
+    },
+    (InviteUpdate, "status"): {"declined", "expired", "cancelled"},
+    (MatchEnd, "reason"): {"score", "forfeit", "timeout"},
+    (RematchUpdate, "status"): {"offered", "left", "expired"},
 }
 
 
 def test_value_sets_match_tables():
     print("test_tables.py: Checking the value sets")
     for (model_class, field_name), expected in VALUE_TABLE.items():
-        print(f"Expected values for model {model_class.__name__} : FieldName {field_name}: Expected {expected}")
+        print(
+            f"Expected values for model {model_class.__name__} : "
+            f"FieldName {field_name}: Expected {expected}"
+        )
         print(
             f"test_tables.py: Checking allowed values of {field_name} "
             f"in {model_class.__name__}"
         )
         actual = allowed_values(model_class, field_name)
-        print(f"Actual values for model {model_class.__name__} : FieldName {field_name}: Actual {actual}")
+        print(
+            f"Actual values for model {model_class.__name__} : "
+            f"FieldName {field_name}: Actual {actual}"
+        )
         assert actual == expected, (
             f"{model_class.__name__}.{field_name}: allowed values differ. "
             f"Only in model: {actual - expected}. Only in table: {expected - actual}"

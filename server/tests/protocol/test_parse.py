@@ -79,7 +79,8 @@ def test_parse_wrong_value_raises_bad_message():
     # a wrong value in an otherwise complete message: the type is known and no
     # field is missing. It matters because dir controls the paddle, and a client
     # must not be able to ask for more than one step in either direction.
-    # Literal[-1, 0, 1] in messages.py is what stops it.
+    # The strict integer type of Move.dir in messages.py (only -1, 0 or 1) is
+    # what stops it.
     text = '{"type": "move", "dir": 2}'
     print(f"test_parse.py: Parsing bad text: {text}")
 

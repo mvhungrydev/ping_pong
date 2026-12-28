@@ -1,12 +1,7 @@
 import pytest
-from fastapi.testclient import TestClient
-
-from app.main import app
-
-client = TestClient(app)
 
 
-def test_ws_accepts_connection():
+def test_ws_accepts_connection(client):
     # Entering the `with` block performs the WebSocket handshake. If the server
     # accepts, the block runs; if it refuses, or the route is missing, the
     # `with` line raises WebSocketDisconnect.
@@ -17,7 +12,7 @@ def test_ws_accepts_connection():
         pass
 
 
-def test_ws_bad_json_gets_error_and_stays_open():
+def test_ws_bad_json_gets_error_and_stays_open(client):
     print("test_ws.py: Connecting to /ws to send bad json")
     with client.websocket_connect("/ws") as ws:
         # send_text, not send_json: send_json would encode the data first, so
@@ -55,7 +50,7 @@ def test_ws_bad_json_gets_error_and_stays_open():
     ],
     ids=["not_json", "unknown_type", "missing_field"],
 )
-def test_ws_any_bad_input_gets_error_and_stays_open(bad_text):
+def test_ws_any_bad_input_gets_error_and_stays_open(client, bad_text):
     print(f"test_ws.py: Sending bad input: {bad_text}")
     with client.websocket_connect("/ws") as ws:
         ws.send_text(bad_text)

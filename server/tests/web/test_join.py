@@ -1,15 +1,11 @@
-from fastapi.testclient import TestClient
-
 from app.main import app
-
-client = TestClient(app)
 
 # A reminder for every test below: receive_json waits forever if the server
 # never replies, so a missing reply HANGS the test. Run these with a timeout
 # (rmt does this for you).
 
 
-def test_hello_gets_welcome():
+def test_hello_gets_welcome(client):
     with client.websocket_connect("/ws") as ws:
         print("test_join.py: Sending hello as Mike")
         ws.send_json({"type": "hello", "name": "Mike", "color": "red"})
@@ -27,7 +23,7 @@ def test_hello_gets_welcome():
         assert reply["rules"] == {"points_to_win": 11, "win_margin": 2}
 
 
-def test_second_client_with_taken_name_gets_name_taken():
+def test_second_client_with_taken_name_gets_name_taken(client):
     # Two connections open at the same time, as two real players would be.
     with client.websocket_connect("/ws") as first:
         with client.websocket_connect("/ws") as second:
@@ -48,7 +44,7 @@ def test_second_client_with_taken_name_gets_name_taken():
             assert second_reply["code"] == "name_taken"
 
 
-def test_refused_hello_does_not_add_a_player():
+def test_refused_hello_does_not_add_a_player(client):
     with client.websocket_connect("/ws") as first:
         with client.websocket_connect("/ws") as second:
             first.send_json({"type": "hello", "name": "Mike", "color": "red"})
@@ -63,7 +59,7 @@ def test_refused_hello_does_not_add_a_player():
             assert len(app.state.lobby.players) == 1
 
 
-def test_bad_name_gets_invalid_name():
+def test_bad_name_gets_invalid_name(client):
     with client.websocket_connect("/ws") as ws:
         print("test_join.py: Sending hello with the invalid name !!!")
         ws.send_json({"type": "hello", "name": "!!!", "color": "red"})
@@ -77,7 +73,7 @@ def test_bad_name_gets_invalid_name():
         assert len(app.state.lobby.players) == 0
 
 
-def test_unknown_color_is_stored_as_red():
+def test_unknown_color_is_stored_as_red(client):
     with client.websocket_connect("/ws") as ws:
         print("test_join.py: Sending hello with the color chartreuse")
         ws.send_json({"type": "hello", "name": "Mike", "color": "chartreuse"})
@@ -94,7 +90,7 @@ def test_unknown_color_is_stored_as_red():
         assert stored[0].color == "red"
 
 
-def test_message_before_hello_gets_not_joined():
+def test_message_before_hello_gets_not_joined(client):
     with client.websocket_connect("/ws") as ws:
         # swing needs no fields, so the message is valid and only the missing
         # hello is the problem.
@@ -111,7 +107,7 @@ def test_message_before_hello_gets_not_joined():
         assert len(app.state.lobby.players) == 0
 
 
-def test_not_joined_keeps_the_connection_open():
+def test_not_joined_keeps_the_connection_open(client):
     with client.websocket_connect("/ws") as ws:
         print("test_join.py: Sending swing before any hello")
         ws.send_json({"type": "swing"})
@@ -129,7 +125,7 @@ def test_not_joined_keeps_the_connection_open():
         assert reply["type"] == "welcome"
 
 
-def test_second_hello_on_a_joined_connection_is_refused():
+def test_second_hello_on_a_joined_connection_is_refused(client):
     with client.websocket_connect("/ws") as ws:
         print("test_join.py: Sending hello as Mike")
         ws.send_json({"type": "hello", "name": "Mike", "color": "red"})

@@ -8,7 +8,7 @@ from app.protocol.messages import Error, Rules, Welcome
 
 
 class JoinResult:
-    # TODO: __init__(self, reply, player) that stores both.
+    # __init__(self, reply, player) that stores both.
     #   reply is a Welcome or an Error; the endpoint sends it.
     #   player is the new Player, or None when the join was refused.
     def __init__(self, reply, player):

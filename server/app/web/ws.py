@@ -48,10 +48,14 @@ async def websocket_endpoint(websocket: WebSocket):
                 #     plain def, so do NOT await it.
                 #   - send result.reply with send_message (this one is awaited).
                 #   - if result.player is not None, keep it in `player`.
-                #   Decide: what should a second hello do on a connection that
-                #   has already joined? Story 1.3 does not say; write your
-                #   choice in the story Notes.
-                if message.type == "hello":
+                # A second hello on a connection that has already joined is
+                # refused (story 1.3 Notes): one socket is one player, so no
+                # orphan player can be added to the lobby.
+                if message.type == "hello" and player is not None:
+                    print("ws.py: Refusing a second hello on a joined connection")
+                    error = Error(code="bad_message", message="Already joined")
+                    await send_message(websocket, error)
+                elif message.type == "hello":
                     # Call lobby.join and await the result
                     print(f"ws.py: Joining the lobby as {message.name!r}")
                     result = shared_lobby.join(message.name, message.color)

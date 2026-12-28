@@ -127,3 +127,28 @@ def test_not_joined_keeps_the_connection_open():
 
         assert refusal["code"] == "not_joined"
         assert reply["type"] == "welcome"
+
+
+def test_second_hello_on_a_joined_connection_is_refused():
+    with client.websocket_connect("/ws") as ws:
+        print("test_join.py: Sending hello as Mike")
+        ws.send_json({"type": "hello", "name": "Mike", "color": "red"})
+        first = ws.receive_json()
+        print(f"test_join.py: Received reply: {first}")
+
+        # A DIFFERENT name: with the same name, name_taken would be the reply
+        # and would hide the bug.
+        print("test_join.py: Sending a second hello as Ann on the same connection")
+        ws.send_json({"type": "hello", "name": "Ann", "color": "pink"})
+        second = ws.receive_json()
+        print(f"test_join.py: Received reply: {second}")
+
+        assert first["type"] == "welcome"
+        assert second["type"] == "error"
+        assert second["code"] == "bad_message"
+
+        # One socket is one player, so no orphan player was added.
+        stored = list(app.state.lobby.players.values())
+        print(f"test_join.py: Stored players: {stored}")
+        assert len(stored) == 1
+        assert stored[0].name == "Mike"

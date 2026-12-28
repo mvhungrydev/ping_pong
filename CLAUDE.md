@@ -125,8 +125,9 @@ timeout). When running such tests yourself, wrap them in
   `str | None`. The decisions are in the story Notes. **Resume at step 5:**
   connect the lobby to `/ws` with `TestClient` tests (`hello` gives `welcome`,
   `name_taken`, `invalid_name`, and `not_joined` for any message before
-  `hello`), then wire `ws.py`. Open design question first: where the shared
-  `Lobby` lives so every test starts with an empty one. The acceptance
+  `hello`), then wire `ws.py`. Decided: the shared `Lobby` lives on
+  `app.state.lobby` (created in `main.py`); a fixture in
+  `tests/web/conftest.py` gives each test a fresh one. The acceptance
   criteria and step 5 and 6 boxes are still unticked.
 - Known and harmless: pytest prints a `StarletteDeprecationWarning` about
   `httpx`; the mockup pages reference a missing `support.js`.

@@ -1,15 +1,14 @@
 from typing import get_args
 
 from app.protocol.messages import Color
+from app.web.origins import DEFAULT_ORIGIN
 
 
 class Config:
-    # TODO: __init__ with five fields and their defaults:
-    #   points_to_win = 11, win_margin = 2, max_name_length = 16,
-    #   palette = the six IDs read from Color with get_args(Color),
-    #   default_color = "red".
-    # Each field is a keyword argument so a test can pass its own value, for
-    # example a shorter max_name_length, without patching a module.
+    # Every setting is a keyword argument with a default, so a test can pass its
+    # own value (for example a shorter max_name_length or its own
+    # allowed_origins) without patching a module. The palette is read from the
+    # Color type, so the six IDs are defined once, in the protocol.
     def __init__(
         self,
         points_to_win=11,
@@ -17,9 +16,16 @@ class Config:
         max_name_length=16,
         palette=None,
         default_color="red",
+        allowed_origins=None,
     ):
         self.points_to_win = points_to_win
         self.win_margin = win_margin
         self.max_name_length = max_name_length
         self.palette = palette if palette is not None else list(get_args(Color))
         self.default_color = default_color
+        # None means "not given": only the local dev server is allowed. An
+        # empty set is a real value (nothing allowed), so test for None, not
+        # for "falsy".
+        self.allowed_origins = (
+            allowed_origins if allowed_origins is not None else {DEFAULT_ORIGIN}
+        )

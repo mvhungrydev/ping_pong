@@ -1,4 +1,5 @@
 from app.config import Config
+from app.web.origins import DEFAULT_ORIGIN
 
 
 def test_config_defaults_match_the_docs():
@@ -33,3 +34,22 @@ def test_config_accepts_its_own_values():
     assert config.max_name_length == 5
     # The other fields keep their defaults.
     assert config.points_to_win == 11
+
+
+def test_config_allows_only_the_default_origin_by_default():
+    print("test_config.py: Building Config to read its allowed origins")
+    config = Config()
+    print(f"test_config.py: Allowed origins are {config.allowed_origins}")
+
+    # No variable and no argument: only the local dev server is allowed.
+    assert config.allowed_origins == {DEFAULT_ORIGIN}
+
+
+def test_config_accepts_its_own_allowed_origins():
+    print("test_config.py: Building Config with its own allowed origins")
+    config = Config(allowed_origins={"https://a.example"})
+    print(f"test_config.py: Allowed origins are {config.allowed_origins}")
+
+    # An empty set must stay empty, not fall back to the default.
+    assert config.allowed_origins == {"https://a.example"}
+    assert Config(allowed_origins=set()).allowed_origins == set()

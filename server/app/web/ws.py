@@ -3,6 +3,7 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from app.protocol.messages import Error
 from app.protocol.parse import BadMessage, parse_client_message
 from app.protocol.send_message import send_message
+from app.web.origins import is_origin_allowed
 
 router = APIRouter()
 
@@ -11,6 +12,19 @@ router = APIRouter()
 # `await` lets the event loop serve other connections while it waits.
 @router.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
+    # The origin check comes BEFORE accept. Closing before accept makes the
+    # handshake itself fail, so the browser never gets a socket. A missing
+    # header gives None, which is refused too. Only the origin is printed:
+    # other headers can carry cookies or tokens.
+    origin = websocket.headers.get("origin")
+    print(f"ws.py: Checking the origin of the connection: {origin!r}")
+    if not is_origin_allowed(origin, websocket.app.state.config.allowed_origins):
+        print("ws.py: Refusing the connection: origin is not allowed")
+        await websocket.close(code=1008)
+        # Without this return the handler would carry on and read from a
+        # closed socket.
+        return
+
     # The handshake is only finished once the server accepts. Nothing can be
     # sent or received before this.
     print("ws.py: Accepting WebSocket connection")

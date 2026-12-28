@@ -1,8 +1,11 @@
+import os
+
 from fastapi import FastAPI
 
 from app.config import Config
 from app.lobby.lobby import Lobby
 from app.web.health import router as health_router
+from app.web.origins import parse_allowed_origins
 from app.web.ws import router as ws_router
 
 # The name `app` matters: the test imports it as "from app.main import app",
@@ -14,7 +17,19 @@ app = FastAPI()
 app.include_router(health_router)
 app.include_router(ws_router)
 
+# The one shared Config. This is the only place that reads the environment,
+# once at startup, so parse_allowed_origins itself stays pure. os.environ.get
+# returns None when ALLOWED_ORIGINS is not set, and None becomes the default
+# (only http://localhost:5173). To set it when running Uvicorn locally, put it
+# in front of the command, for example:
+#   ALLOWED_ORIGINS="http://localhost:5173,https://my-site.example" \
+#       uvicorn app.main:app --reload
+config = Config(
+    allowed_origins=parse_allowed_origins(os.environ.get("ALLOWED_ORIGINS"))
+)
+app.state.config = config
+
 # The one shared lobby. Every connection reads it from websocket.app.state, so
 # they all see the same players. The test fixture in tests/web/conftest.py
 # replaces it before each test.
-app.state.lobby = Lobby(Config())
+app.state.lobby = Lobby(config)

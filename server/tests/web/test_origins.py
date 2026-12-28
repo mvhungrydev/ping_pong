@@ -84,6 +84,27 @@ DEFAULT_SET = {DEFAULT_ORIGIN}
         # An uppercase host is refused: browsers send lowercase, and the match
         # is exact.
         ("http://LOCALHOST:5173", DEFAULT_SET, False),
+        # Preview environments (story 1.6). The addresses are made up.
+        # The production site itself is still allowed.
+        (
+            "https://my-app.azurestaticapps.net",
+            {"https://my-app.azurestaticapps.net"},
+            True,
+        ),
+        # A preview of the same app is not the production site, so it is
+        # refused.
+        (
+            "https://my-app-5.eastus2.azurestaticapps.net",
+            {"https://my-app.azurestaticapps.net"},
+            False,
+        ),
+        # A wildcard in the setting is only text, not a pattern: the match is
+        # exact, so a preview cannot sneak in through "*".
+        (
+            "https://my-app-5.eastus2.azurestaticapps.net",
+            {"https://*.azurestaticapps.net"},
+            False,
+        ),
     ],
 )
 def test_is_origin_allowed_matches_exactly(origin, allowed, expected):

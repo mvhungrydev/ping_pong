@@ -98,3 +98,21 @@ def test_default_origin_is_refused_when_the_set_is_replaced(client):
 
     # The default is not special: the endpoint reads the set.
     assert error.value.code == 1008
+
+
+def test_preview_origin_is_refused(client):
+    # Only the production site is allowed. The addresses are made up.
+    app.state.config = Config(allowed_origins={"https://my-app.azurestaticapps.net"})
+
+    print("test_origin_check.py: Connecting with a preview environment origin")
+    with pytest.raises(WebSocketDisconnect) as error:
+        with client.websocket_connect(
+            "/ws", headers={"origin": "https://my-app-5.eastus2.azurestaticapps.net"}
+        ):
+            pass
+    print(f"test_origin_check.py: Connection was refused with code {error.value.code}")
+
+    # Story 1.6: Static Web Apps preview environments are not allowed. This
+    # passes because the match is exact; it is here to name the criterion, so
+    # a pattern added later fails with a clear name.
+    assert error.value.code == 1008

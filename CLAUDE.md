@@ -95,6 +95,15 @@ timeout). When running such tests yourself, wrap them in
 - `parse_client_message(text)` raises `BadMessage` for every kind of bad input.
   The WebSocket loop catches it inside the loop and replies with
   `error` / `bad_message` and a fixed sentence, never echoing client input.
+- Settings live in the `Config` class (`app/config.py`): rules, name limit,
+  palette, default color and `allowed_origins`. `main.py` is the only place
+  that reads environment variables (`ALLOWED_ORIGINS`), builds one `Config`,
+  and keeps it on `app.state.config`. Tests pass their own `Config`; do not
+  use `monkeypatch.setattr` on `app.state` (pytest 9.2 deletes the attribute
+  on undo because `State` keeps its values in an inner dict).
+- `/ws` refuses a connection before `accept()` (close code 1008) unless its
+  `Origin` header is exactly in the allowed set; no header means refused. The
+  `client` fixture in `tests/conftest.py` sends an allowed `Origin`.
 - Imports are absolute from `app` (`from app.web.health import router`).
 - `/health` is a plain `def`; WebSocket handlers are `async def`.
 - `.venv/`, caches and `.DS_Store` are gitignored. No secrets in the repo.

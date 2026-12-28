@@ -13,13 +13,24 @@ router = APIRouter()
 async def websocket_endpoint(websocket: WebSocket):
     # The handshake is only finished once the server accepts. Nothing can be
     # sent or received before this.
-    print("Accepting WebSocket connection")
+    print("ws.py: Accepting WebSocket connection")
     await websocket.accept()
+
+    # : the connection's own state. Make `player` here, set to None: "no
+    #       player yet". It lives outside the loop so it survives between
+    #       messages, and it is how the loop tells a joined connection from one
+    #       that has not sent hello. Do not store it on the app: every
+    #       connection has its own.
+
+    player = None
+
+    # : get the shared lobby once, from websocket.app.state.lobby.
+    shared_lobby = websocket.app.state.lobby
 
     try:
         # The receive loop: later stories hang their behaviour on it.
         while True:
-            print("Waiting for a message from the client")
+            print("ws.py: Waiting for a message from the client")
             text = await websocket.receive_text()
             print(f"ws.py: Received message: {text}")
 
@@ -31,6 +42,39 @@ async def websocket_endpoint(websocket: WebSocket):
                 # A valid message needs no reply yet. Later stories add
                 # behaviour for each message type here.
                 print(f"ws.py: Parsed message: {message}")
+
+                # if the message is a Hello:
+                #   - call lobby.join(message.name, message.color). It is a
+                #     plain def, so do NOT await it.
+                #   - send result.reply with send_message (this one is awaited).
+                #   - if result.player is not None, keep it in `player`.
+                #   Decide: what should a second hello do on a connection that
+                #   has already joined? Story 1.3 does not say; write your
+                #   choice in the story Notes.
+                if message.type == "hello":
+                    # Call lobby.join and await the result
+                    print(f"ws.py: Joining the lobby as {message.name!r}")
+                    result = shared_lobby.join(message.name, message.color)
+                    # Only the type is printed: a welcome carries the session
+                    # token, which is a secret and must not reach the output.
+                    print(f"ws.py: Sending {result.reply.type} to the client")
+                    await send_message(websocket, result.reply)
+                    if result.player is not None:
+                        # The player's repr leaves the token out.
+                        print(f"ws.py: Connection joined as {result.player}")
+                        player = result.player
+                # otherwise, if `player` is still None, send an Error
+                #       with code "not_joined" and a fixed sentence, and change
+                #       nothing.
+                # Messages from a joined player need no reply yet; later
+                # stories add them.
+                elif player is None:
+                    print("ws.py: Sending not_joined error to the client")
+                    error = Error(
+                        code="not_joined",
+                        message="Send hello before any other message",
+                    )
+                    await send_message(websocket, error)
             except BadMessage:
                 print("ws.py: Sending bad_message error to the client")
                 # A fixed sentence, so nothing the client sent is echoed back.

@@ -21,7 +21,7 @@ class Lobby:
         self.config = config
         self.players = {}
 
-    # TODO: join(self, raw_name, raw_color) -> JoinResult. A plain def, NOT
+    # join(self, raw_name, raw_color) -> JoinResult. A plain def, NOT
     #       async: nothing between the name check and the store may await.
     #   1. Clean the name with clean_name(raw_name, config.max_name_length).
     #      If None: return JoinResult(Error invalid_name, None).
@@ -34,12 +34,15 @@ class Lobby:
     #      resumed=False, rules=Rules from config), player).
     # Error messages are fixed sentences: never echo the client's name.
     def join(self, raw_name, raw_color) -> JoinResult:
+        print(f"lobby.py: Joining with name {raw_name!r}")
         cleaned_name = clean_name(raw_name, self.config.max_name_length)
         if cleaned_name is None:
+            print(f"lobby.py: Refusing invalid name {raw_name!r}")
             return JoinResult(Error(code="invalid_name", message="Invalid name"), None)
 
         for player in self.players.values():
             if player.name.casefold() == cleaned_name.casefold():
+                print(f"lobby.py: Refusing taken name {cleaned_name!r}")
                 return JoinResult(
                     Error(code="name_taken", message="Name already taken"), None
                 )
@@ -48,6 +51,8 @@ class Lobby:
         player_id = secrets.token_urlsafe(8)
         token = secrets.token_urlsafe(16)
         new_player = Player(id=player_id, name=cleaned_name, color=color, token=token)
+        # The repr leaves the session token out.
+        print(f"lobby.py: Adding player {new_player}")
         self.players[player_id] = new_player
 
         welcome_message = Welcome(

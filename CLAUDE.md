@@ -132,14 +132,19 @@ timeout). When running such tests yourself, wrap them in
   second hello on a joined connection gets `bad_message`. The shared `Config`
   and `Lobby` live on `app.state`; `tests/web/conftest.py` puts fresh ones on
   the app before each test. Decisions are in the story Notes.
-- **Current story: 1.6 (origin check)**, taken before 1.4 and 1.5 because it
-  only needs 1.2. Steps 1 to 4 are done and ticked: `parse_allowed_origins`
-  and `is_origin_allowed` in `app/web/origins.py`, `Config.allowed_origins`,
-  the check before `accept()` in `ws.py` (close code 1008), and the `client`
-  fixture in `tests/conftest.py`. Left: the Static Web Apps preview criterion
-  has no test that names it yet, the Definition of done boxes, and ticking the
-  story in `docs/stories/README.md`. Then continue with **1.4 (live lobby
-  list)**, which must decide how the lobby sends to everyone (see the 1.3
-  story Notes).
+- Story 1.6 (origin check): done and ticked (114 tests pass, ruff clean). It
+  was taken before 1.4 and 1.5 because it only needs 1.2. `parse_allowed_origins`
+  and `is_origin_allowed` are in `app/web/origins.py`; `Config.allowed_origins`
+  holds the set; `main.py` is the only place that reads `ALLOWED_ORIGINS`;
+  `ws.py` refuses before `accept()` with close code 1008; the `client` fixture
+  in `tests/conftest.py` sends an allowed `Origin`. The preview-environment
+  criterion is proven by exact-match tests with made-up addresses (check the
+  real address format in Epic 6).
+- **Next story: 1.4 (live lobby list)**, then 1.5 (heartbeat and disconnect
+  cleanup). 1.4 must decide first how the lobby sends to everyone: does it gain
+  a send interface, or return several (recipient, message) pairs? The 1.3
+  story Notes say `Lobby.join` is a plain `def` that returns a result and sends
+  nothing. Disconnect cleanup does not exist yet, so a player stays in the
+  lobby after the socket closes until 1.5.
 - Known and harmless: pytest prints a `StarletteDeprecationWarning` about
   `httpx`; the mockup pages reference a missing `support.js`.

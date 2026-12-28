@@ -183,7 +183,7 @@ Client to server:
 
 | Type | Fields | Purpose |
 |---|---|---|
-| hello | name, color (optional; an unknown or missing color becomes red), session_token (optional) | Join the lobby, or resume a seat with a stored token |
+| hello | name, color (optional; an unknown or missing color becomes red), session_token (optional) | Join the lobby, or resume a seat with a stored token. A second hello on a connection that has already joined gets error bad_message and changes nothing: one socket is one player |
 | invite | to | Invite an idle player |
 | invite_cancel | none | Withdraw the outgoing invite |
 | invite_response | from, accept | Accept or decline an incoming invite |

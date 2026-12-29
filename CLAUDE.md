@@ -141,10 +141,10 @@ timeout). When running such tests yourself, wrap them in
   criterion is proven by exact-match tests with made-up addresses (check the
   real address format in Epic 6).
 - **Next story: 1.4 (live lobby list)**, then 1.5 (heartbeat and disconnect
-  cleanup). 1.4 must decide first how the lobby sends to everyone: does it gain
-  a send interface, or return several (recipient, message) pairs? The 1.3
-  story Notes say `Lobby.join` is a plain `def` that returns a result and sends
-  nothing. Disconnect cleanup does not exist yet, so a player stays in the
-  lobby after the socket closes until 1.5.
+  cleanup). Design decided (story 1.4 Notes): the lobby holds a sender per
+  player; `join` takes the sender and stays a plain `def`; `broadcast()` is an
+  async method that guards each send separately; the endpoint awaits it after
+  `join`. Disconnect cleanup does not exist yet, so a player stays in the lobby
+  after the socket closes until 1.4 step 4 and 1.5.
 - Known and harmless: pytest prints a `StarletteDeprecationWarning` about
   `httpx`; the mockup pages reference a missing `support.js`.

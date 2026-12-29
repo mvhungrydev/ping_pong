@@ -4,7 +4,8 @@ from app.config import Config
 from app.lobby.colors import clean_color
 from app.lobby.names import clean_name
 from app.lobby.player import Player
-from app.protocol.messages import Error, Rules, Welcome
+from app.protocol.messages import Error, LobbyPlayer, Rules, Welcome
+from app.protocol.messages import Lobby as LobbyMessage
 
 
 class JoinResult:
@@ -65,3 +66,23 @@ class Lobby:
             ),
         )
         return JoinResult(reply=welcome_message, player=new_player)
+
+    def snapshot(self) -> LobbyMessage:
+        # The protocol message is imported as LobbyMessage, because this class
+        # is also called Lobby.
+        print(f"lobby.py: Taking a snapshot of {len(self.players)} players")
+        # A NEW LobbyPlayer for each player, with only the four fields a
+        # client may see (the session token and, later, the sender stay out).
+        # Building new objects makes the snapshot a copy: a list already on
+        # its way out does not change when a player changes afterwards. Player
+        # calls it id, the message calls it player_id.
+        entries = [
+            LobbyPlayer(
+                player_id=player.id,
+                name=player.name,
+                color=player.color,
+                status=player.status,
+            )
+            for player in self.players.values()
+        ]
+        return LobbyMessage(players=entries)

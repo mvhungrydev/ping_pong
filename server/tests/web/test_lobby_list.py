@@ -165,3 +165,61 @@ def test_a_connection_that_never_joined_leaving_changes_nothing(client):
             assert after["type"] == "lobby"
             names = sorted(entry["name"] for entry in after["players"])
             assert names == ["Ben", "Cleo"]
+
+
+def say_hello(ws, name, color):
+    # Sends hello and reads what the joiner gets back: welcome first, then the
+    # list. Returns the list. Only the type of the welcome is printed, because a
+    # welcome carries the session token.
+    print(f"test_lobby_list.py: {name} sends hello")
+    ws.send_json({"type": "hello", "name": name, "color": color})
+    welcome = ws.receive_json()
+    print(f"test_lobby_list.py: {name} received {welcome['type']}")
+    return ws.receive_json()
+
+
+def test_four_players_each_receive_all_four_entries(client):
+    with client.websocket_connect("/ws") as ann:
+        with client.websocket_connect("/ws") as ben:
+            with client.websocket_connect("/ws") as cleo:
+                with client.websocket_connect("/ws") as dan:
+                    # Every join sends a list to everyone online, so each read
+                    # below clears exactly one message. The joiner reads welcome
+                    # and the list; everyone already online reads one list.
+                    say_hello(ann, "Ann", "pink")
+
+                    say_hello(ben, "Ben", "red")
+                    ann.receive_json()
+
+                    say_hello(cleo, "Cleo", "green")
+                    ann.receive_json()
+                    ben.receive_json()
+
+                    # Dan's join sends the list with all four players. These
+                    # four lists are the ones the test checks.
+                    dan_list = say_hello(dan, "Dan", "black")
+                    print("test_lobby_list.py: Reading the list the other three received")
+                    ann_list = ann.receive_json()
+                    ben_list = ben.receive_json()
+                    cleo_list = cleo.receive_json()
+
+                    final_lists = [ann_list, ben_list, cleo_list, dan_list]
+                    for lobby_list in final_lists:
+                        print(f"test_lobby_list.py: A final list: {lobby_list}")
+
+                    for lobby_list in final_lists:
+                        assert lobby_list["type"] == "lobby"
+                        names = sorted(entry["name"] for entry in lobby_list["players"])
+                        assert names == ["Ann", "Ben", "Cleo", "Dan"]
+                        for entry in lobby_list["players"]:
+                            # Only what other players may see: no token and no
+                            # match data.
+                            assert set(entry.keys()) == {"player_id", "name", "color", "status"}
+                            assert entry["status"] == "idle"
+
+                    # Everyone got the same snapshot: the same four ids.
+                    id_sets = [
+                        {entry["player_id"] for entry in lobby_list["players"]}
+                        for lobby_list in final_lists
+                    ]
+                    assert all(ids == id_sets[0] for ids in id_sets)

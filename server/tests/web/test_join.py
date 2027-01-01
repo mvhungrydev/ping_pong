@@ -131,6 +131,10 @@ def test_second_hello_on_a_joined_connection_is_refused(client):
         ws.send_json({"type": "hello", "name": "Mike", "color": "red"})
         first = ws.receive_json()
         print(f"test_join.py: Received reply: {first}")
+        # After welcome the server sends the lobby list. Read it here, or it
+        # would be mistaken for the reply to the second hello.
+        lobby_list = ws.receive_json()
+        print(f"test_join.py: Received the lobby list: {lobby_list['type']}")
 
         # A DIFFERENT name: with the same name, name_taken would be the reply
         # and would hide the bug.

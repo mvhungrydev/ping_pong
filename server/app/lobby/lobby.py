@@ -6,6 +6,7 @@ from app.lobby.names import clean_name
 from app.lobby.player import Player
 from app.protocol.messages import Error, LobbyPlayer, Rules, Welcome
 from app.protocol.messages import Lobby as LobbyMessage
+from app.protocol.send_message import send_message
 
 
 class JoinResult:
@@ -34,7 +35,7 @@ class Lobby:
     #   5. Build the Player, store it, and return JoinResult(Welcome(...,
     #      resumed=False, rules=Rules from config), player).
     # Error messages are fixed sentences: never echo the client's name.
-    def join(self, raw_name, raw_color) -> JoinResult:
+    def join(self, raw_name, raw_color, sender=None) -> JoinResult:
         print(f"lobby.py: Joining with name {raw_name!r}")
         cleaned_name = clean_name(raw_name, self.config.max_name_length)
         if cleaned_name is None:
@@ -51,7 +52,9 @@ class Lobby:
         color = clean_color(raw_color, self.config.palette, self.config.default_color)
         player_id = secrets.token_urlsafe(8)
         token = secrets.token_urlsafe(16)
-        new_player = Player(id=player_id, name=cleaned_name, color=color, token=token)
+        new_player = Player(
+            id=player_id, name=cleaned_name, color=color, token=token, sender=sender
+        )
         # The repr leaves the session token out.
         print(f"lobby.py: Adding player {new_player}")
         self.players[player_id] = new_player
@@ -86,3 +89,26 @@ class Lobby:
             for player in self.players.values()
         ]
         return LobbyMessage(players=entries)
+
+    async def broadcast(self):
+        # One snapshot, taken before sending, so everyone gets the same list.
+        snapshot = self.snapshot()
+        print(f"lobby.py: Broadcasting the lobby to {len(self.players)} players")
+
+        # A copy of the players: every await below lets another task run, and
+        # another player could join meanwhile. Looping over the dict itself
+        # would then raise "dictionary changed size during iteration".
+        for player in list(self.players.values()):
+            if player.sender is None:
+                print(f"lobby.py: {player.name} has no sender, skipping")
+                continue
+
+            # Each send has its own try, so one dead socket cannot stop the
+            # others. Exception, not BaseException: task cancellation must pass
+            # through. The player is not removed here: a dead socket also ends
+            # its own receive loop, and that path does the cleanup (step 4).
+            try:
+                await send_message(player.sender, snapshot)
+            except Exception as error:
+                print(f"lobby.py: Sending to {player.name} failed: {error!r}")
+

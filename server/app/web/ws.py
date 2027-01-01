@@ -70,9 +70,11 @@ async def websocket_endpoint(websocket: WebSocket):
                     error = Error(code="bad_message", message="Already joined")
                     await send_message(websocket, error)
                 elif message.type == "hello":
-                    # Call lobby.join and await the result
+                    # join is a plain def, so it is not awaited. The websocket is
+                    # passed as the player's sender: it is what broadcast sends
+                    # to later.
                     print(f"ws.py: Joining the lobby as {message.name!r}")
-                    result = shared_lobby.join(message.name, message.color)
+                    result = shared_lobby.join(message.name, message.color, websocket)
                     # Only the type is printed: a welcome carries the session
                     # token, which is a secret and must not reach the output.
                     print(f"ws.py: Sending {result.reply.type} to the client")
@@ -81,6 +83,14 @@ async def websocket_endpoint(websocket: WebSocket):
                         # The player's repr leaves the token out.
                         print(f"ws.py: Connection joined as {result.player}")
                         player = result.player
+
+                        # AFTER the reply, so the joiner gets welcome first and
+                        # the list second. Only a successful join broadcasts: a
+                        # refusal changes nothing, so there is nothing to
+                        # announce. The list goes to everyone online, the
+                        # joiner included.
+                        print("ws.py: Broadcasting the lobby list to everyone")
+                        await shared_lobby.broadcast()
                 # otherwise, if `player` is still None, send an Error
                 #       with code "not_joined" and a fixed sentence, and change
                 #       nothing.

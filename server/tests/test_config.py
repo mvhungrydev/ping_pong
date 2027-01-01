@@ -53,3 +53,30 @@ def test_config_accepts_its_own_allowed_origins():
     # An empty set must stay empty, not fall back to the default.
     assert config.allowed_origins == {"https://a.example"}
     assert Config(allowed_origins=set()).allowed_origins == set()
+
+
+def test_config_heartbeat_defaults_match_the_docs():
+    print("test_config.py: Building Config to read its heartbeat settings")
+    config = Config()
+    print(
+        f"test_config.py: ping_interval {config.ping_interval}, "
+        f"drop_after {config.drop_after}, idle_timeout {config.idle_timeout}"
+    )
+
+    # Ping every 15 s in the lobby, drop a player who has not answered within
+    # 30 s, and disconnect one who sends only pong for 10 minutes (600 s).
+    assert config.ping_interval == 15
+    assert config.drop_after == 30
+    assert config.idle_timeout == 600
+
+
+def test_config_accepts_its_own_heartbeat_values():
+    print("test_config.py: Building Config with ping_interval 1 and drop_after 2")
+    config = Config(ping_interval=1, drop_after=2)
+    print(f"test_config.py: ping_interval {config.ping_interval}, drop_after {config.drop_after}")
+
+    # A test can pass short times, so no test has to wait 15 or 30 seconds.
+    assert config.ping_interval == 1
+    assert config.drop_after == 2
+    # The one not passed keeps its default.
+    assert config.idle_timeout == 600

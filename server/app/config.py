@@ -17,6 +17,9 @@ class Config:
         palette: list[Color] | None = None,
         default_color: Color = "red",
         allowed_origins: set[str] | None = None,
+        ping_interval: int = 15,
+        drop_after: int = 30,
+        idle_timeout: int = 600,
     ):
         self.points_to_win: int = points_to_win  # first to this many, i.e 11
         self.win_margin: int = win_margin  # lead needed, i.e 2 (11-9 wins, 11-10 goes on)
@@ -31,3 +34,8 @@ class Config:
         self.allowed_origins: set[str] = (  # exact Origin strings, i.e {"http://localhost:5173"}
             allowed_origins if allowed_origins is not None else {DEFAULT_ORIGIN}
         )
+        # Heartbeat times, all in seconds. Tests pass short values, so none has to
+        # wait 15 or 30 seconds. The match rates (3 s and 8 s) come in story 5.1.
+        self.ping_interval: int = ping_interval  # seconds between pings in the lobby, i.e 15
+        self.drop_after: int = drop_after  # no answer for this long and the player is removed, i.e 30
+        self.idle_timeout: int = idle_timeout  # only pong for this long and the player is disconnected, i.e 600 (10 minutes)

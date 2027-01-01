@@ -21,7 +21,11 @@ The diagrams run from the big picture to the details, in seven groups:
 | Invites | 11 invite flow |
 | Match | 12 phases, 13 match loop, 14 physics geometry and scoring, 15 game over and rematch, 16 reconnect and duplicate sessions |
 | Client | 17 client architecture, 18 screens in detail |
-| Quality, delivery and tracking | 19 test fixtures, 20 infrastructure and pipeline, 21 story dependency map |
+| Quality, delivery and tracking | 19 test fixtures, 20 infrastructure and pipeline, 21 story dependency map, 22 open questions |
+
+Sub-diagrams: 6.1 limits and the connection cap, 6.2 cold start, 14.1 lag
+compensation, and 20.1 to 20.7 inside the infrastructure diagram. Diagram 9 is the
+function-level view of the lobby code.
 
 Most are ASCII and read anywhere. Diagrams 2, 4, 11, 12 and 16 are Mermaid and
 render as pictures in a Mermaid-capable preview.
@@ -49,8 +53,8 @@ render as pictures in a Mermaid-capable preview.
 │   app.state.lobby  ◄─────────┤                                            │
 │                              ▼                                            │
 │   Lobby ── players{id→Player}, invites, heartbeat                         │
-│     │                                                                     │
-│     └─ Match (one asyncio task each) ── physics (pure, no network)        │
+│   Match (one asyncio task each) ── physics (pure, no network)             │
+│   (who owns the matches is decided in story 3.5)                          │
 │                                                                           │
 │  Logs ─► Container Apps logs / Log Analytics                              │
 └───────────────────────────────────────────────────────────────────────────┘
@@ -66,32 +70,41 @@ render as pictures in a Mermaid-capable preview.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Connecting: press Join (or page load with stored session)
+    [*] --> NameEntry: page load, no stored session
+    [*] --> Connecting: page load with a stored session (resume)
+    NameEntry --> Connecting: press Join lobby (the socket opens now)
     Connecting --> Connecting: server asleep, retry with backoff
+    Connecting --> CannotReach: 12 failed attempts in a row
+    CannotReach --> Connecting: Try again
     Connecting --> Refused: bad Origin (close 1008)
-    Connecting --> NameEntry: socket accepted
-
-    NameEntry --> Lobby: hello ok, welcome (status idle)
-    NameEntry --> NameEntry: name_taken / invalid_name / lobby_full
+    Connecting --> NameEntry: hello refused (name_taken, invalid_name, lobby_full)
+    Connecting --> Lobby: welcome (status idle)
+    Connecting --> Match: welcome resumed true, seat back
+    Connecting --> GameOver: welcome resumed false plus match_end (info only)
 
     Lobby --> Waiting: I send invite (inviting)
     Lobby --> IncomingInvite: invite_incoming (invited)
-    Waiting --> Lobby: declined / expired / cancelled
-    IncomingInvite --> Lobby: I decline / expired / cancelled
+    Waiting --> Lobby: declined, expired or cancelled
+    IncomingInvite --> Lobby: I decline, or expired, or cancelled
     Waiting --> Match: accepted (playing)
     IncomingInvite --> Match: I accept (playing)
+
+    Lobby --> NameEntry: Leave button
+    Lobby --> NameEntry: idle_timeout, session_replaced or rate_limited (message shown, no auto reconnect)
+    Lobby --> Connecting: socket drops, auto rejoin with token
+    Match --> Connecting: MY socket drops, auto rejoin with token
 
     Match --> Reconnecting: opponent drops (10 s grace)
     Reconnecting --> Match: opponent back, 3-2-1, new serve
     Reconnecting --> GameOver: grace ran out (timeout)
-    Match --> GameOver: win condition / forfeit
+    Match --> GameOver: win condition, or the opponent forfeits
+    Match --> Lobby: I send leave_match (forfeit, I am idle at once)
     GameOver --> Match: both send rematch
-    GameOver --> Lobby: leave_match (Back to lobby)
-
-    Lobby --> NameEntry: idle_timeout (10 min) / Leave
-    Lobby --> Connecting: socket drops, auto rejoin with token
-    Match --> Connecting: MY socket drops, auto rejoin with token
+    GameOver --> Lobby: Back to lobby (leave_match)
 ```
+
+Refused is a dead end: the browser never gets a socket. Screen details are in
+diagram 18.
 
 ---
 
@@ -109,8 +122,12 @@ main.py ──► web/ws.py, web/health.py        HTTP + WebSocket edge
    ├──► match/        match loop, phases, rematch   [planned: Epic 3]
    └──► physics/      pure maths: step(), swing, hits, scoring  [planned: 3.1-3.4]
 
-Rule: physics imports NONE of web, lobby, match or protocol.
-      (so pytest can run any number of steps with no network and no clock)
+Rule: physics imports NONE of web, lobby or match, and has no network code
+      (so pytest can run any number of steps with no network and no clock).
+
+Known smell: config.py imports DEFAULT_ORIGIN from web/origins.py, so config
+depends on the web layer. There is no import cycle; moving DEFAULT_ORIGIN into
+config.py would remove the smell.
 ```
 
 ---
@@ -175,6 +192,10 @@ classDiagram
     Message <|-- Hello
     Message <|-- State
 ```
+
+In `messages.py` the protocol class is called `Lobby`. `lobby.py` imports it as
+`LobbyMessage` so it does not clash with the `Lobby` class, and this diagram uses
+the alias. `remove` is planned for story 1.4 step 4; its name is not decided.
 
 Runtime object graph, with the shared parts on `app.state`:
 
@@ -248,12 +269,16 @@ Which messages are valid in which state of a connection:
 
 | Connection state | Accepted | Anything else |
 |---|---|---|
-| Not joined | `hello`, `pong` | `not_joined` error |
+| Not joined | `hello` | everything else, even `pong` today, gets `not_joined` (story 1.5 may change this for `pong`) |
 | Idle in lobby | `invite`, `pong`, `hello` (refused: `bad_message`) | `move`/`swing` ignored; `invite_response`/`invite_cancel` with nothing pending: `no_invite` |
 | Inviting | `invite_cancel`, `pong` | a second `invite`: `player_busy` |
 | Invited | `invite_response`, `pong` | |
 | Playing | `move`, `swing`, `leave_match`, `pong` | |
 | Game-over popup | `rematch`, `leave_match`, `pong` | `move`/`swing` ignored |
+
+The first row is what the code does today. The other rows are read from the story
+acceptance criteria; the `no_invite` cases in particular are inferred from the
+error list and must be confirmed in Epic 2.
 
 ---
 
@@ -267,9 +292,10 @@ websocket_endpoint
    │
    ├─ Origin in config.allowed_origins?            [built: 1.6]
    │     no/missing ─► close(1008) BEFORE accept ─► end
-   ├─ connection cap reached?                      [planned: 5.4]
-   │     yes ─► accept, answer hello with lobby_full, close
    ├─ accept()                                     [built]
+   ├─ connection cap reached?                      [planned: 5.4]
+   │     yes ─► the socket IS accepted, hello is answered with
+   │            lobby_full, then the server closes it (diagram 6.1)
    ├─ player = None (this connection's own state)  [built]
    │
    └─ try: loop forever                            [built]
@@ -285,15 +311,51 @@ websocket_endpoint
              hello  (player None)      ─► JOIN flow (diagram 8)   [built]
              hello  (already joined)   ─► error bad_message       [built]
              any other, player None    ─► error not_joined        [built]
-             pong                      ─► mark alive, reset timers [planned: 1.5]
+             pong                      ─► mark alive; does NOT reset the
+                                          idle clock            [planned: 1.5]
              invite / invite_cancel /
              invite_response           ─► INVITE flows (diagram 11) [planned: Epic 2]
              move / swing              ─► into the player's Match  [planned: 3.5]
-             rematch / leave_match     ─► MATCH-END flows (diag 10)[planned: 3.6, 3.7]
+                                          (how it reaches the match task is
+                                           decided in story 3.5)
+             rematch / leave_match     ─► MATCH-END flows (diagram 15) [planned: 3.6, 3.7]
         │
         └─ finally / except WebSocketDisconnect
              remove player, cancel invites, start grace if in match,
              broadcast lobby                                   [planned: 1.4 step 4, 1.5]
+```
+
+### 6.1 Limits and the connection cap  [planned: 5.4]
+
+```
+per connection
+   message over 1 KB ─────────────────────────► refused, socket closed
+   more than 60 messages a second for 2 s ────► error rate_limited, closed
+   more than 3 invalid messages in 10 s ──────► socket closed
+   move / swing from a player not in a match ─► ignored (no error)
+
+connection cap (a setting, starts at 50; story 6.6 sets the final value)
+   new socket ─► accepted ─► hello ─► is the server at the cap?
+        yes ─► error lobby_full ─► server closes the socket;
+               the client shows it on name entry and does NOT retry by itself
+        no  ─► normal join (diagram 8)
+   The cap also applies to a returning player, so it is set with room to spare.
+```
+
+### 6.2 Cold start: the first player wakes the server  [planned: Epic 6]
+
+```
+replica scaled to zero (nobody online)
+   player loads the page ─► Static Web Apps serves it; the game server stays asleep
+   player presses Join ─► the client opens the socket ─► Container Apps starts a replica
+        client shows CONNECTING ("waking the server"), retries 1 s growing to 10 s
+        12 failed tries in a row (about 2 minutes) ─► "can't reach the server" + Try again
+        replica ready ─► socket accepted ─► hello ─► welcome ─► lobby
+   a page load WITH a stored session connects at once, without a Join press
+
+open item, checked in story 6.6: does an open WebSocket keep the replica awake?
+   hold one open for about 10 minutes and watch the replica count;
+   one candidate fix if it drops to 0: the client calls GET /health about every 20 s
 ```
 
 ---
@@ -377,7 +439,7 @@ will go.
 ```
 main.py  (runs once, at startup)
   │
-  ├─ parse_allowed_origins(os.environ["ALLOWED_ORIGINS"])  ── origins.py
+  ├─ parse_allowed_origins(os.environ.get("ALLOWED_ORIGINS"))  ── origins.py
   │        └─► set of allowed origins
   ├─ config = Config(allowed_origins=...)                   ── config.py
   │        └─► app.state.config
@@ -405,29 +467,32 @@ websocket_endpoint(websocket)
   ├─ player = None                       ◄── this connection's own state
   ├─ shared_lobby = app.state.lobby
   │
-  └─ try:  while True:
-        │
-        ├─ text = await websocket.receive_text()
-        │
-        ├─ message = parse_client_message(text)                    parse.py
-        │      └─ raises BadMessage ─► send_message(Error bad_message)
-        │                               (loop carries on)
-        │
-        ├─ message.type == "hello" and player is not None
-        │      └─► send_message(Error bad_message "Already joined")
-        │
-        ├─ message.type == "hello"
-        │      ├─ result = shared_lobby.join(name, color, websocket)   [see 9.3]
-        │      ├─ await send_message(websocket, result.reply)   welcome OR error
-        │      └─ if result.player is not None:
-        │             ├─ player = result.player
-        │             └─ await shared_lobby.broadcast()               [see 9.4]
-        │
-        ├─ player is None (any other message)
-        │      └─► send_message(Error not_joined)
-        │
-        └─ except WebSocketDisconnect ─► print, end quietly
-               └─ (step 4 will remove `player` from the lobby + broadcast here)
+  ├─ try:  while True:
+  │     │
+  │     ├─ text = await websocket.receive_text()
+  │     │
+  │     ├─ message = parse_client_message(text)                    parse.py
+  │     │      └─ raises BadMessage ─► send_message(Error bad_message)
+  │     │                               (loop carries on)
+  │     │
+  │     ├─ message.type == "hello" and player is not None
+  │     │      └─► send_message(Error bad_message "Already joined")
+  │     │
+  │     ├─ message.type == "hello"
+  │     │      ├─ result = shared_lobby.join(name, color, websocket)   [see 9.3]
+  │     │      ├─ await send_message(websocket, result.reply)   welcome OR error
+  │     │      └─ if result.player is not None:
+  │     │             ├─ player = result.player
+  │     │             └─ await shared_lobby.broadcast()               [see 9.4]
+  │     │
+  │     ├─ player is None (any other message)
+  │     │      └─► send_message(Error not_joined)
+  │     │
+  │     └─ any other message from a joined player: no reply yet
+  │                                  (later stories add each type here)
+  │
+  └─ except WebSocketDisconnect ─► print, end quietly     (outside the loop)
+         └─ step 4 will remove `player` from the lobby and broadcast here
 ```
 
 ### 9.3 `Lobby.join` (plain def, no await)
@@ -475,6 +540,7 @@ server heartbeat task │  send ping ──────────────�
                       │  client replies pong                                         │
                       └──────────────────────────────────────────────────────────────┘
    no pong for 30 s (lobby)  or  8 s (match) ─► treat as disconnected
+   after match_end is sent, the 15 s lobby rate applies again (story 1.5)
 
 idle clock (per player NOT in an active match):
    any message except pong resets it
@@ -545,11 +611,14 @@ cancel arriving together: the first processed wins, the later one gets `no_invit
 stateDiagram-v2
     [*] --> Countdown: match_start, 3 s (countdown 3,2,1)
     Countdown --> Serve: countdown over
-    Serve --> Rally: server swings (or 10 s serve timeout)
+    Serve --> Rally: serving player swings (or 10 s serve timeout)
     Rally --> PointPause: point scored (point msg)
     PointPause --> Serve: after 1.0 s, if nobody has won
     PointPause --> Ended: win condition met (11, lead by 2)
     Rally --> Ended: forfeit (leave_match)
+    Countdown --> Ended: forfeit (leave_match)
+    Serve --> Ended: forfeit (leave_match)
+    PointPause --> Ended: forfeit (leave_match)
 
     Countdown --> Paused: a player's socket drops
     Serve --> Paused: a player's socket drops
@@ -562,7 +631,11 @@ stateDiagram-v2
 ```
 
 Who serves: first server random, then alternates every 2 points (whole game).
-First to 11, win by 2, no upper limit.
+First to 11, win by 2, no upper limit. A forfeit can happen in any phase except
+paused (a leave during the pause is handled when play resumes or the grace ends).
+
+Open question: the docs do not say whether `match_end` waits for the 1.0 s pause
+after the winning point. This diagram assumes it does (diagram 22).
 
 ---
 
@@ -594,6 +667,12 @@ every 1/60 s (fixed step; wall-clock never enters physics):
     └─ socket dropped ─► phase = paused, one `state`, `opponent_status`
                          {connected false, grace 10}; no more state until resume
 
+  phases: countdown ─► `countdown{n}` once a second (3, 2, 1) while state shows
+          phase countdown; serve ─► ONLY the serving player's swing launches the
+          ball, and after 10 s it launches by itself; a swing in any other phase
+          just starts the window and cooldown. Player 1 is the inviter, and a
+          rematch keeps the sides.
+
 Swing state machine (per paddle), stored as ONE value: swing start time
    Ready ──swing──► Window (0.150 s) ──► Cooldown (until 0.300 s) ──► Ready
    swings during Window or Cooldown are ignored (not queued)
@@ -618,15 +697,17 @@ The server view (same for everyone; player 2's client turns it 180 degrees):
      │                          │
      │                          │
 y=15 │ ─ ─ ─ ─ paddle ─ ─ ─ ─ ─ │   ◄── P2 paddle line (P2 defends the TOP)
-     │       [====P2====]       │
+     │       [====P2====]       │        paddle x clamped to 7..93
+y=23 │           ●              │   P2's serve ball, 8 in front of its line (by symmetry)
      │                          │
-     │           ●              │   ball: pure 2D, 2.5 radius, starts 80 u/s
+     │                          │   ball: pure 2D, radius 2.5, serve speed 80 u/s
      │                          │
+y=127│           ●              │   P1's serve ball, 8 in front of its line (spec example 10)
 y=135│ ─ ─ ─ ─ paddle ─ ─ ─ ─ ─ │   ◄── P1 paddle line (P1 defends the BOTTOM)
-     │       [====P1====]       │        paddle x clamped to 7..93
-     │          ● serve ball    │   held 8 in front of the line (y=127)
+     │       [====P1====]       │        P1 is the inviter; a rematch keeps the sides
 y=150└──────────────────────────┘   ◄── end edge (P1's end)
       x<0 or x>100 = side edge: no bounce, the ball is out
+      only the SERVING player's ball is held; both are drawn for reference
 ```
 
 Crossing and return (one physics step, ball moves (x0,y0) → (x1,y1), line L):
@@ -686,6 +767,19 @@ Swing timing (the single stored value is the swing START time):
  q: 0 ───────────────► 1  (later in the window = faster return, up to +10%)
 ```
 
+### 14.1 Lag compensation  [planned: 6.7, only if story 6.6 shows it is needed]
+
+```
+v1 (today's plan): a swing is judged against the server's own clock and the
+   ball position the server has now.
+
+if story 6.6 fails (fewer than 8 of 10 swings return the ball with 100 ms of
+added delay each way):
+   server keeps a short buffer of recent ball positions
+   swing arrives ─► find where the ball was when the key was pressed
+                 ─► judge the return against that position
+```
+
 ---
 
 ## 15. Game over, rematch and leaving  [planned: 3.6, 3.7]
@@ -698,7 +792,7 @@ match_end {winner, reason: score | forfeit | timeout, score}
    │
    ├─ I send rematch ──► opponent gets rematch_update "offered"
    │       ├─ opponent also sends rematch ─► NEW match, same sides, 0-0
-   │       ├─ 20 s pass ─► rematch_update "expired" to both ─► lobby
+   │       ├─ 20 s pass ─► rematch_update "expired" to both   (what happens next: diagram 22)
    │       └─ opponent leaves ─► rematch_update "left"
    │
    ├─ I send leave_match ─► I become idle, lobby broadcast,
@@ -729,6 +823,8 @@ sequenceDiagram
     participant O as Opponent
 
     Note over P,S: socket drops mid-match
+    Note over S: a silent drop (no pong for 8 s) is treated the same, so the opponent sees the overlay within about 11 s
+    Note over S: if both players drop, each gets the same 10 s, and if neither returns the match is closed and both are removed
     S->>S: phase = paused, current point cancelled, start 10 s timer
     S-->>O: state (phase paused)
     S-->>O: opponent_status {connected false, grace 10}
@@ -763,12 +859,13 @@ sequenceDiagram
 ```
 index / App
   │
-  ├─ Connection context ── one WebSocket, retry with backoff, message queue,
-  │                        reads/writes sessionStorage (token, name, color, in_match)
+  ├─ Connection context ── one WebSocket to VITE_WS_URL (a build variable),
+  │                        retry with backoff, reads/writes sessionStorage
+  │                        (token, name, color, in_match)
   │
   ├─ State (hooks + Context, no extra library):  screen, players, invite, match
   │
-  └─ Screen router (driven by server messages)
+  └─ Current screen (chosen from the state that server messages update)
         Connecting ─ NameEntry ─ Lobby ─ IncomingInvite (popup)
         Waiting ─ Match (canvas, requestAnimationFrame) ─ Reconnecting (overlay)
         GameOver (popup)          "rotate your device" in landscape on phones
@@ -779,11 +876,18 @@ message in (welcome, lobby, invite_*, match_start, state, hit, point,
 user input (Join, Invite, Accept, arrows, space, touch halves, swing button)
       ─► message out (hello, invite, invite_response, move, swing, rematch,
                       leave_match, pong)
+
+Pure logic (own-paddle easing, held-key handling) sits in plain modules with
+Vitest tests, run in CI. The names here (Connection context, Current screen)
+are illustrative: the docs fix the approach (hooks and Context), not the names.
 ```
 
 ---
 
 ## 18. Client screens in detail  [planned: Epic 4, from the UI Specification]
+
+The numbers in the boxes are the UI Specification's screen numbers, not the order
+of the flow.
 
 ```
                       ┌──────────────┐
@@ -827,7 +931,7 @@ user input (Join, Invite, Accept, arrows, space, touch halves, swing button)
 └───┬───────────┬───────────┘       │Accept       │Decline, or server sends
     │cancel /   │match_start        │(match_start)│invite_update: popup closes
     │declined / │                   │             ▼
-    │expired    │                   │           LOBBY (notice 4 s for inviter only)
+    │expired    │                   │           LOBBY (no notice for the invitee)
     ▼           ▼                   ▼
   LOBBY   ┌────────────────────────────────────────────────────────────────┐
  (notice) │ 6 MATCH   table (scaled = table px height / 150, 2:3 shape),    │
@@ -843,12 +947,14 @@ user input (Join, Invite, Accept, arrows, space, touch halves, swing button)
    │ amber spinner, countdown │   │ "X wins", score, reason line         │
    │ from opponent_status.    │   │ [Back to lobby] sends leave_match    │
    │ grace; no button         │   │ [Rematch] → "Waiting for X" (disabled)│
-   │ closes on connected      │   │ offered: "X wants a rematch"         │
-   │ (then 3-2-1) or match_end│   │ expired: only Back to lobby          │
+   │ connected ─► back to 6   │   │ offered: "X wants a rematch"         │
+   │ match_end ─► 8 GAME OVER │   │ expired: only Back to lobby          │
    └──────────────────────────┘   │ returned-after-timeout: only Back to │
    MY socket drops ─► CONNECTING   │ lobby, and it sends NO leave_match   │
                                    └───────────────┬──────────────────────┘
                                                    ▼ LOBBY (or a new MATCH on rematch)
+
+ From the LOBBY, the Leave button ─► NAME ENTRY (socket closed, no auto reconnect).
 
  9 MATCH ON A PHONE (390x844 portrait): hold left/right half = move, release =
    move 0, Swing button = swing. Landscape shows "rotate your device".
@@ -1001,6 +1107,23 @@ non-root user, .dockerignore (.venv, caches), ONE uvicorn worker
 settings from env vars (ALLOWED_ORIGINS, connection cap).
 ```
 
+### 20.7 Deployment verification (story 6.6)
+
+```
+after a successful deploy, in this order (the scripts send an allowed Origin):
+  1 idle socket for about 10 minutes ──► does the replica count stay at 1?
+        no ─► decide the fix then (candidate: client GET /health every ~20 s)
+  2 browser on the Static Web Apps address ──► can it open wss:// with the
+    origin check on?   no ─► fallback: serve the client from the container
+  3 smoke script ──► 2 test clients join, invite, accept, play one point, exit 0
+  4 visit while scaled to zero ──► Connecting screen, then the game loads;
+    write the wake time down
+  5 load test ──► 10 matches (20 clients) for 5 minutes: CPU under about 70%
+    and state messages about every 33 ms; set the connection cap from the result
+  6 lag play ──► 100 ms added each way; at least 8 of 10 swings return the ball
+    fewer ─► build story 6.7 before release
+```
+
 ---
 
 ## 21. Story dependency map
@@ -1032,3 +1155,26 @@ Epic 6   (after the "playable locally" checkpoint)
 
 Done: 1.1  1.2  1.3  1.6        In progress: 1.4 (steps 1-3 done, step 4 next)
 ```
+
+---
+
+## 22. Open questions in the source docs
+
+Not decided here. Each needs a decision by you, then the docs and this file agree.
+
+1. **Rematch expiry.** The Solution Design says an unanswered 20 s rematch offer
+   ends with "both return to the lobby". The UI Specification and story 3.6 say
+   both get `rematch_update` "expired" and the popup stays, with only Back to
+   lobby left. Diagram 15 follows neither.
+2. **Circular story dependency.** Story 4.6 needs 5.2 (for the lost-seat case)
+   and story 5.2 needs 4.6. One of the two links has to go, or the lost-seat part
+   of 4.6 moves into 5.2.
+3. **Win timing.** The Physics Specification does not say whether `match_end`
+   is sent at once after the winning point or after the 1.0 s point pause.
+   Diagram 12 assumes after the pause.
+4. **Who owns matches** and how a `move` or `swing` reaches a match task is not
+   decided (story 3.5). Diagrams 1, 6 and 13 show it loosely.
+5. **`pong` before `hello`.** Today it gets `not_joined`. Story 1.5 should say
+   whether that stays.
+6. **Invite edge cases.** `no_invite` for an `invite_response` or `invite_cancel`
+   with nothing pending is inferred, not written in a story.

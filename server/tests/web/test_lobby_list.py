@@ -96,3 +96,72 @@ def test_a_refused_hello_does_not_broadcast(client):
                 assert a_next["type"] == "lobby"
                 names = sorted(entry["name"] for entry in a_next["players"])
                 assert names == ["Cleo", "Mike"]
+
+
+def test_when_a_player_leaves_the_others_get_a_list_without_them(client):
+    # Ben is the outer block and stays. Ann is the inner block and leaves: the
+    # inner block closes first, while Ben is still connected.
+    with client.websocket_connect("/ws") as ben:
+        print("test_lobby_list.py: Ben sends hello")
+        ben.send_json({"type": "hello", "name": "Ben", "color": "red"})
+        ben.receive_json()
+        ben.receive_json()
+
+        with client.websocket_connect("/ws") as ann:
+            print("test_lobby_list.py: Ann sends hello")
+            ann.send_json({"type": "hello", "name": "Ann", "color": "pink"})
+            ann.receive_json()
+            ann.receive_json()
+
+            # Ann's join also sent Ben a list. Read it here, or Ben's next read
+            # below would return it instead of the message about Ann leaving.
+            print("test_lobby_list.py: Ben reads the list sent because Ann joined")
+            ben.receive_json()
+
+            print("test_lobby_list.py: Ann leaves the lobby")
+        # Leaving Ann's block closed her socket.
+
+        print("test_lobby_list.py: Waiting for Ben's next message")
+        after_leave = ben.receive_json()
+        print(f"test_lobby_list.py: Ben received: {after_leave}")
+
+        assert after_leave["type"] == "lobby"
+        # Only Ben is left in the list.
+        names = [entry["name"] for entry in after_leave["players"]]
+        assert names == ["Ben"]
+
+
+def test_a_connection_that_never_joined_leaving_changes_nothing(client):
+    # Ben is the outer block and stays. The visitor and Cleo are opened inside
+    # it, one after the other.
+    with client.websocket_connect("/ws") as ben:
+        print("test_lobby_list.py: Ben sends hello")
+        ben.send_json({"type": "hello", "name": "Ben", "color": "red"})
+        ben.receive_json()
+        ben.receive_json()
+
+        # The visitor never sends hello, so ws.py has no player for it. When its
+        # block ends, the socket closes and the finally in ws.py runs with
+        # player = None. Without the `player is not None` guard, the error
+        # surfaces here, when this block ends.
+        with client.websocket_connect("/ws"):
+            print("test_lobby_list.py: A visitor connects and sends nothing")
+        print("test_lobby_list.py: The visitor has left")
+
+        with client.websocket_connect("/ws") as cleo:
+            print("test_lobby_list.py: Cleo sends hello")
+            cleo.send_json({"type": "hello", "name": "Cleo", "color": "green"})
+            cleo.receive_json()
+            cleo.receive_json()
+
+            # receive_json cannot prove that nothing arrived: it would wait
+            # forever. So Cleo's join is the message that IS expected, and the
+            # first message Ben gets must be hers. If the visitor's close had
+            # broadcast, Ben would get a stale list with only Ben first.
+            print("test_lobby_list.py: Waiting for Ben's next message")
+            after = ben.receive_json()
+            print(f"test_lobby_list.py: Ben received: {after}")
+
+            assert after["type"] == "lobby"
+            names = sorted(entry["name"] for entry in after["players"])
+            assert names == ["Ben", "Cleo"]

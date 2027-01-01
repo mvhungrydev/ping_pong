@@ -70,6 +70,16 @@ class Lobby:
         )
         return JoinResult(reply=welcome_message, player=new_player)
 
+    # A plain def, like join: nothing in it waits. It only removes. It does NOT
+    # broadcast: the endpoint awaits broadcast() after it, so this stays easy to
+    # test without an event loop.
+    def remove(self, player_id: str) -> None:
+        print(f"lobby.py: Removing player {player_id}")
+        # pop with a second argument returns that value instead of raising when
+        # the key is missing. A failed send and a closed socket can both try to
+        # remove the same player, so the second call must do nothing.
+        self.players.pop(player_id, None)
+
     def snapshot(self) -> LobbyMessage:
         # The protocol message is imported as LobbyMessage, because this class
         # is also called Lobby.

@@ -113,3 +113,21 @@ async def websocket_endpoint(websocket: WebSocket):
         # The client went away. That is normal, not an error, so end quietly.
         print("WebSocket connection closed")
         pass
+    finally:
+        # finally runs however the try ended: a normal disconnect (the except
+        # above), or any other exception on its way out. The clean-up must not
+        # depend on the client leaving politely.
+        #
+        # A connection that never joined (or whose hello was refused) has no
+        # player, and there is nothing to remove or announce for it.
+        if player is not None:
+            # The player's repr leaves the token out.
+            print(f"ws.py: Connection ended, removing {player}")
+            # remove is a plain def, so it is not awaited.
+            shared_lobby.remove(player.id)
+
+            # AFTER the removal, so the list the others get no longer has this
+            # player. The dead socket is gone from players, so broadcast never
+            # tries to send to it.
+            print("ws.py: Broadcasting the lobby list to everyone who is left")
+            await shared_lobby.broadcast()

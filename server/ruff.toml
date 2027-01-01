@@ -1,5 +1,6 @@
-# Longest line ruff allows before it complains. 88 is the default.
-line-length = 88
+# Longest line ruff allows before it complains. 88 is the default; raised to
+# 130 so the comment to the right of a class property can carry sample data.
+line-length = 130
 
 # Oldest Python the code must support. Matches the venv (3.14) and the
 # Docker image planned in story 6.1.

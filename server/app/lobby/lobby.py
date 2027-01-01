@@ -13,14 +13,14 @@ class JoinResult:
     #   reply is a Welcome or an Error; the endpoint sends it.
     #   player is the new Player, or None when the join was refused.
     def __init__(self, reply, player):
-        self.reply = reply
-        self.player = player
+        self.reply = reply  # Welcome or Error, i.e Error(code="name_taken")
+        self.player = player  # new Player or None if refused, i.e Player(name=Ann)
 
 
 class Lobby:
     def __init__(self, config: Config):
-        self.config = config
-        self.players = {}
+        self.config = config  # shared settings, i.e Config(max_name_length=16)
+        self.players = {}  # id -> Player, i.e {"Xa9": Player(Ann), "Qe2": Player(Ben)}
 
     # join(self, raw_name, raw_color) -> JoinResult. A plain def, NOT
     #       async: nothing between the name check and the store may await.

@@ -18,14 +18,16 @@ class Config:
         default_color="red",
         allowed_origins=None,
     ):
-        self.points_to_win = points_to_win
-        self.win_margin = win_margin
-        self.max_name_length = max_name_length
+        self.points_to_win = points_to_win  # first to this many, i.e 11
+        self.win_margin = win_margin  # lead needed, i.e 2 (11-9 wins, 11-10 goes on)
+        self.max_name_length = max_name_length  # longest name, i.e 16
+        # allowed paddle colors, i.e
+        # ["red", "black", "green", "purple", "orange", "pink"]
         self.palette = palette if palette is not None else list(get_args(Color))
-        self.default_color = default_color
+        self.default_color = default_color  # if none sent or unknown, i.e "red"
         # None means "not given": only the local dev server is allowed. An
         # empty set is a real value (nothing allowed), so test for None, not
         # for "falsy".
-        self.allowed_origins = (
+        self.allowed_origins = (  # exact Origin strings, i.e {"http://localhost:5173"}
             allowed_origins if allowed_origins is not None else {DEFAULT_ORIGIN}
         )

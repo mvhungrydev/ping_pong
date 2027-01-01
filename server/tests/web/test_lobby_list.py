@@ -207,6 +207,10 @@ def test_four_players_each_receive_all_four_entries(client):
                     for lobby_list in final_lists:
                         print(f"test_lobby_list.py: A final list: {lobby_list}")
 
+                    # Everyone should get the same snapshot, so every list must hold
+                    # the same four ids as Ann's.
+                    first_ids = {entry["player_id"] for entry in ann_list["players"]}
+
                     for lobby_list in final_lists:
                         assert lobby_list["type"] == "lobby"
                         names = sorted(entry["name"] for entry in lobby_list["players"])
@@ -217,9 +221,5 @@ def test_four_players_each_receive_all_four_entries(client):
                             assert set(entry.keys()) == {"player_id", "name", "color", "status"}
                             assert entry["status"] == "idle"
 
-                    # Everyone got the same snapshot: the same four ids.
-                    id_sets = [
-                        {entry["player_id"] for entry in lobby_list["players"]}
-                        for lobby_list in final_lists
-                    ]
-                    assert all(ids == id_sets[0] for ids in id_sets)
+                        ids = {entry["player_id"] for entry in lobby_list["players"]}
+                        assert ids == first_ids

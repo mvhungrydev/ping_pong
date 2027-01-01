@@ -11,23 +11,23 @@ class Config:
     # Color type, so the six IDs are defined once, in the protocol.
     def __init__(
         self,
-        points_to_win=11,
-        win_margin=2,
-        max_name_length=16,
-        palette=None,
-        default_color="red",
-        allowed_origins=None,
+        points_to_win: int = 11,
+        win_margin: int = 2,
+        max_name_length: int = 16,
+        palette: list[Color] | None = None,
+        default_color: Color = "red",
+        allowed_origins: set[str] | None = None,
     ):
-        self.points_to_win = points_to_win  # first to this many, i.e 11
-        self.win_margin = win_margin  # lead needed, i.e 2 (11-9 wins, 11-10 goes on)
-        self.max_name_length = max_name_length  # longest name, i.e 16
+        self.points_to_win: int = points_to_win  # first to this many, i.e 11
+        self.win_margin: int = win_margin  # lead needed, i.e 2 (11-9 wins, 11-10 goes on)
+        self.max_name_length: int = max_name_length  # longest name, i.e 16
         # allowed paddle colors, i.e
         # ["red", "black", "green", "purple", "orange", "pink"]
-        self.palette = palette if palette is not None else list(get_args(Color))
-        self.default_color = default_color  # if none sent or unknown, i.e "red"
+        self.palette: list[Color] = palette if palette is not None else list(get_args(Color))
+        self.default_color: Color = default_color  # if none sent or unknown, i.e "red"
         # None means "not given": only the local dev server is allowed. An
         # empty set is a real value (nothing allowed), so test for None, not
         # for "falsy".
-        self.allowed_origins = (  # exact Origin strings, i.e {"http://localhost:5173"}
+        self.allowed_origins: set[str] = (  # exact Origin strings, i.e {"http://localhost:5173"}
             allowed_origins if allowed_origins is not None else {DEFAULT_ORIGIN}
         )

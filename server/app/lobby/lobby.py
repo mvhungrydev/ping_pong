@@ -13,15 +13,15 @@ class JoinResult:
     # __init__(self, reply, player) that stores both.
     #   reply is a Welcome or an Error; the endpoint sends it.
     #   player is the new Player, or None when the join was refused.
-    def __init__(self, reply, player):
-        self.reply = reply  # Welcome or Error, i.e Error(code="name_taken")
-        self.player = player  # new Player or None if refused, i.e Player(name=Ann)
+    def __init__(self, reply: Welcome | Error, player: Player | None):
+        self.reply: Welcome | Error = reply  # Welcome or Error, i.e Error(code="name_taken")
+        self.player: Player | None = player  # new Player or None if refused, i.e Player(name=Ann)
 
 
 class Lobby:
     def __init__(self, config: Config):
         self.config = config  # shared settings, i.e Config(max_name_length=16)
-        self.players = {}  # id -> Player, i.e {"Xa9": Player(Ann), "Qe2": Player(Ben)}
+        self.players: dict[str, Player] = {}  # id -> Player, i.e {"Xa9": Player(Ann), "Qe2": Player(Ben)}
 
     # join(self, raw_name, raw_color) -> JoinResult. A plain def, NOT
     #       async: nothing between the name check and the store may await.
@@ -35,7 +35,7 @@ class Lobby:
     #   5. Build the Player, store it, and return JoinResult(Welcome(...,
     #      resumed=False, rules=Rules from config), player).
     # Error messages are fixed sentences: never echo the client's name.
-    def join(self, raw_name, raw_color, sender=None) -> JoinResult:
+    def join(self, raw_name: str, raw_color: str | None, sender=None) -> JoinResult:
         print(f"lobby.py: Joining with name {raw_name!r}")
         cleaned_name = clean_name(raw_name, self.config.max_name_length)
         if cleaned_name is None:
@@ -90,7 +90,7 @@ class Lobby:
         ]
         return LobbyMessage(players=entries)
 
-    async def broadcast(self):
+    async def broadcast(self) -> None:
         # One snapshot, taken before sending, so everyone gets the same list.
         snapshot = self.snapshot()
         print(f"lobby.py: Broadcasting the lobby to {len(self.players)} players")

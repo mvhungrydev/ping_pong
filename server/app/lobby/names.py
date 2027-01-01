@@ -1,4 +1,4 @@
-def clean_name(raw, max_length):
+def clean_name(raw: str, max_length: int) -> str | None:
     print(f"names.py: Cleaning name: {raw!r}")
     # split() with no argument splits on any run of whitespace and drops the
     # empty pieces at both ends, so joining with one space trims the ends and

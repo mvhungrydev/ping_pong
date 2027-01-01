@@ -3,7 +3,7 @@
 DEFAULT_ORIGIN = "http://localhost:5173"
 
 
-def parse_allowed_origins(raw):
+def parse_allowed_origins(raw: str | None) -> set[str]:
     # None means the variable is not set at all, which is different from a
     # variable that is set but empty.
     if raw is None:
@@ -19,7 +19,7 @@ def parse_allowed_origins(raw):
     return {entry.strip() for entry in raw.split(",") if entry.strip()}
 
 
-def is_origin_allowed(origin, allowed):
+def is_origin_allowed(origin: str | None, allowed: set[str]) -> bool:
     print(f"origins.py: Checking origin: {origin!r}")
     # Exact membership in the set, and nothing else. A look-alike such as
     # http://localhost:5173.evil.com, a different port, a trailing slash or an

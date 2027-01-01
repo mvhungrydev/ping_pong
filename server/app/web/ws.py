@@ -1,5 +1,6 @@
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
+from app.lobby.player import Player
 from app.protocol.messages import Error
 from app.protocol.parse import BadMessage, parse_client_message
 from app.protocol.send_message import send_message
@@ -36,7 +37,7 @@ async def websocket_endpoint(websocket: WebSocket):
     #       that has not sent hello. Do not store it on the app: every
     #       connection has its own.
 
-    player = None
+    player: Player | None = None
 
     # : get the shared lobby once, from websocket.app.state.lobby.
     shared_lobby = websocket.app.state.lobby

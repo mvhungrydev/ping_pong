@@ -144,11 +144,16 @@ timeout). When running such tests yourself, wrap them in
   in `tests/conftest.py` sends an allowed `Origin`. The preview-environment
   criterion is proven by exact-match tests with made-up addresses (check the
   real address format in Epic 6).
-- **Next story: 1.4 (live lobby list)**, then 1.5 (heartbeat and disconnect
-  cleanup). Design decided (story 1.4 Notes): the lobby holds a sender per
-  player; `join` takes the sender and stays a plain `def`; `broadcast()` is an
-  async method that guards each send separately; the endpoint awaits it after
-  `join`. Disconnect cleanup does not exist yet, so a player stays in the lobby
-  after the socket closes until 1.4 step 4 and 1.5.
+- **In progress: story 1.4 (live lobby list)**, steps 1 to 3 done (128 tests
+  pass, ruff clean), committed as `c0537b9` and `ca8d7c4`. `Lobby.snapshot()`
+  builds the list; `Player.sender` holds the connection's sender (the WebSocket,
+  or a fake in tests, or `None`); `Lobby.broadcast()` is async and guards each
+  send separately; `ws.py` awaits it after a successful `join`, so the first
+  message after `welcome` is the list. The `client` fixture uses
+  `with TestClient(...)` so broadcasts across connections do not hang. **Next:
+  step 4 (leaving)**: remove the player and broadcast when the socket closes
+  (`try/finally` around the receive loop; needs a lobby remove method), then
+  step 5 (four players) and step 6. Story 1.5 (heartbeat and disconnect cleanup)
+  follows. Until step 4, a player stays in the lobby after the socket closes.
 - Known and harmless: pytest prints a `StarletteDeprecationWarning` about
   `httpx`; the mockup pages reference a missing `support.js`.

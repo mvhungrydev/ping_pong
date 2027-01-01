@@ -109,6 +109,14 @@ timeout). When running such tests yourself, wrap them in
   (Mike's style: `self.sender = sender  # This is the websocket, i.e sender=<Ann's
   websocket>`). Use made-up names such as Ann and Ben. It applies to new classes
   and, as it gets done, to the existing ones.
+- Every parameter and class property is written with a type hint, so its shape
+  is clear: `self.players: dict[str, Player] = {}`, `self.player: Player | None
+  = player`. Use `X | None` when a value can be missing, and the protocol types
+  `Color` and `PlayerStatus` where they fit. The sample-value comment stays to
+  the right. Left un-hinted on purpose: `Player.sender` and the `websocket`
+  parameter of `send_message` (a real WebSocket or a test fake; would need a
+  `Protocol`), and route functions (FastAPI reads a `->` on a route as a
+  response model).
 - Imports are absolute from `app` (`from app.web.health import router`).
 - `/health` is a plain `def`; WebSocket handlers are `async def`.
 - `.venv/`, caches and `.DS_Store` are gitignored. No secrets in the repo.

@@ -59,7 +59,7 @@ ping_pong/
     │   │                origin rules (origins.py)
     │   ├── protocol/    messages.py (24 Pydantic models), parse.py
     │   ├── config.py    Config class (rules, name limit, palette, default color)
-    │   ├── lobby/       names.py, colors.py, player.py, lobby.py (Lobby.join)
+    │   ├── lobby/       names.py, colors.py, player.py, lobby.py (Lobby: join, snapshot, broadcast, remove)
     │   ├── match/       (empty so far)
     │   └── physics/     pure maths; must NOT import web, lobby or match
     ├── tests/           conftest.py (client fixture), web/, protocol/, lobby/ and
@@ -152,16 +152,19 @@ timeout). When running such tests yourself, wrap them in
   in `tests/conftest.py` sends an allowed `Origin`. The preview-environment
   criterion is proven by exact-match tests with made-up addresses (check the
   real address format in Epic 6).
-- **In progress: story 1.4 (live lobby list)**, steps 1 to 3 done (128 tests
-  pass, ruff clean), committed as `c0537b9` and `ca8d7c4`. `Lobby.snapshot()`
-  builds the list; `Player.sender` holds the connection's sender (the WebSocket,
-  or a fake in tests, or `None`); `Lobby.broadcast()` is async and guards each
-  send separately; `ws.py` awaits it after a successful `join`, so the first
-  message after `welcome` is the list. The `client` fixture uses
-  `with TestClient(...)` so broadcasts across connections do not hang. **Next:
-  step 4 (leaving)**: remove the player and broadcast when the socket closes
-  (`try/finally` around the receive loop; needs a lobby remove method), then
-  step 5 (four players) and step 6. Story 1.5 (heartbeat and disconnect cleanup)
-  follows. Until step 4, a player stays in the lobby after the socket closes.
+- Story 1.4 (live lobby list): done and ticked (135 tests pass, ruff clean).
+  `Lobby.snapshot()` builds the list; `Player.sender` holds the connection's
+  sender (the WebSocket, a fake in tests, or `None`); `Lobby.broadcast()` is
+  async and guards each send separately; `Lobby.remove(player_id)` ignores an
+  unknown id. `ws.py` awaits `broadcast()` after a successful `join`, so the
+  first message after `welcome` is the list, and a `finally` after the receive
+  loop removes the player and broadcasts when the connection ends (skipped for
+  a connection that never joined). The `client` fixture uses `with
+  TestClient(...)` so broadcasts across connections do not hang, and an autouse
+  `test_banner` fixture prints the test name before and after each test. The
+  status-change part of criterion 1 is owned by stories 2.1, 2.3 and 2.5.
+- **Next story: 1.5 (heartbeat and disconnect cleanup).** The `finally` in
+  `ws.py` already removes a player when the socket closes; what is left is the
+  30 s silent-drop detection (ping and pong) and the idle timeout.
 - Known and harmless: pytest prints a `StarletteDeprecationWarning` about
   `httpx`; the mockup pages reference a missing `support.js`.

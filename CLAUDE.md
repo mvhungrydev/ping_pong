@@ -65,7 +65,7 @@ ping_pong/
     ├── tests/           conftest.py (client fixture), web/, protocol/, lobby/ and
     │                    test_config.py (unique test file names, no __init__)
     ├── pytest.ini       testpaths = tests, pythonpath = .
-    ├── ruff.toml        line-length 88, py314, rules E F I B UP
+    ├── ruff.toml        line-length 130, py314, rules E F I B UP
     └── requirements.txt every dependency pinned (Python 3.14)
 ```
 
@@ -105,6 +105,10 @@ timeout). When running such tests yourself, wrap them in
 - `/ws` refuses a connection before `accept()` (close code 1008) unless its
   `Origin` header is exactly in the allowed set; no header means refused. The
   `client` fixture in `tests/conftest.py` sends an allowed `Origin`.
+- Every class property gets a comment saying what it holds, with a sample value
+  (Mike's style: `self.sender = sender  # This is the websocket, i.e sender=<Ann's
+  websocket>`). Use made-up names such as Ann and Ben. It applies to new classes
+  and, as it gets done, to the existing ones.
 - Imports are absolute from `app` (`from app.web.health import router`).
 - `/health` is a plain `def`; WebSocket handlers are `async def`.
 - `.venv/`, caches and `.DS_Store` are gitignored. No secrets in the repo.

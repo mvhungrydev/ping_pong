@@ -267,4 +267,67 @@ def test_a_silent_player_is_removed():
 if __name__ == "__main__":
     run_test("tests/lobby/test_heartbeat.py", "test_a_silent_player_is_removed")
 
+
 # %%
+def test_a_pong_updates_last_heard_only():
+    print("test_heartbeat.py: This test checks that a pong updates last_heard only")
+    config = Config()
+    lobby = Lobby(config)
+    clock = FakeClock()
+    sender = RecordingSender()
+
+    print("test_heartbeat.py: Joining Ann")
+    ann = lobby.join("Ann", "pink", sender)
+    heartbeat = Heartbeat(lobby, config, clock)
+    print("test_heartbeat.py: Tracking Ann at time 0")
+    heartbeat.track(ann.player)
+
+    # Advance BEFORE recording: at time 0 every timestamp would be the same and
+    # the test would prove nothing.
+    clock.advance(20.0)
+    print("test_heartbeat.py: Recording a pong from Ann at 20 seconds")
+    heartbeat.record_message(ann.player, "pong")
+
+    print(f"test_heartbeat.py: Asserting if `ann.player.last_heard`: {ann.player.last_heard} equals `clock()`: {clock()}")
+    assert ann.player.last_heard == clock()
+
+    # Still the time from track: a pong must not reset the idle clock.
+    print(f"test_heartbeat.py: Asserting if `ann.player.last_active`: {ann.player.last_active} equals 0")
+    assert ann.player.last_active == 0
+
+
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test("tests/lobby/test_heartbeat.py", "test_a_pong_updates_last_heard_only")
+
+
+# %%
+def test_another_message_updates_both_times():
+    print("test_heartbeat.py: This test checks that any other message updates last_heard and last_active")
+    config = Config()
+    lobby = Lobby(config)
+    clock = FakeClock()
+    sender = RecordingSender()
+
+    print("test_heartbeat.py: Joining Ann")
+    ann = lobby.join("Ann", "pink", sender)
+    heartbeat = Heartbeat(lobby, config, clock)
+    print("test_heartbeat.py: Tracking Ann at time 0")
+    heartbeat.track(ann.player)
+
+    # Advance BEFORE recording: at time 0 every timestamp would be the same and
+    # the test would prove nothing.
+    clock.advance(20.0)
+    print("test_heartbeat.py: Recording a swing from Ann at 20 seconds")
+    heartbeat.record_message(ann.player, "swing")
+
+    print(f"test_heartbeat.py: Asserting if `ann.player.last_heard`: {ann.player.last_heard} equals `clock()`: {clock()}")
+    assert ann.player.last_heard == clock()
+
+    print(f"test_heartbeat.py: Asserting if `ann.player.last_active`: {ann.player.last_active} equals `clock()`: {clock()}")
+    assert ann.player.last_active == clock()
+
+
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test("tests/lobby/test_heartbeat.py", "test_another_message_updates_both_times")

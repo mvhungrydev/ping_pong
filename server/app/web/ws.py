@@ -1,5 +1,7 @@
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
+from app.lobby.heartbeat import Heartbeat
+from app.lobby.lobby import Lobby
 from app.lobby.player import Player
 from app.protocol.messages import Error
 from app.protocol.parse import BadMessage, parse_client_message
@@ -42,9 +44,9 @@ async def websocket_endpoint(websocket: WebSocket):
 
     # : get the shared lobby once, from websocket.app.state.lobby.
     print("ws.py: Getting the shared lobby")
-    shared_lobby = websocket.app.state.lobby
+    shared_lobby: Lobby = websocket.app.state.lobby
     print("ws.py: Getting the shared heartbeat")
-    heartbeat = websocket.app.state.heartbeat
+    heartbeat: Heartbeat = websocket.app.state.heartbeat
 
     try:
         # The receive loop: later stories hang their behaviour on it.
@@ -61,6 +63,10 @@ async def websocket_endpoint(websocket: WebSocket):
                 # A valid message needs no reply yet. Later stories add
                 # behaviour for each message type here.
                 print(f"ws.py: Parsed message: {message}")
+
+                if player is not None:
+                    print(f"ws.py: received message from {player}: {message}")
+                    heartbeat.record_message(player, message.type)
 
                 # if the message is a Hello:
                 #   - call lobby.join(message.name, message.color). It is a

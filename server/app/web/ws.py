@@ -43,6 +43,8 @@ async def websocket_endpoint(websocket: WebSocket):
     # : get the shared lobby once, from websocket.app.state.lobby.
     print("ws.py: Getting the shared lobby")
     shared_lobby = websocket.app.state.lobby
+    print("ws.py: Getting the shared heartbeat")
+    heartbeat = websocket.app.state.heartbeat
 
     try:
         # The receive loop: later stories hang their behaviour on it.
@@ -78,6 +80,12 @@ async def websocket_endpoint(websocket: WebSocket):
                     # to later.
                     print(f"ws.py: Joining the lobby as {message.name!r}")
                     result = shared_lobby.join(message.name, message.color, websocket)
+                    # Right after join and BEFORE any await: until track runs the
+                    # timestamps are 0.0, and a check running during an await
+                    # would take the new player for a silent one and drop them.
+                    if result.player is not None:
+                        print(f"ws.py: Starting to track {result.player}")
+                        heartbeat.track(result.player)
                     # Only the type is printed: a welcome carries the session
                     # token, which is a secret and must not reach the output.
                     print(f"ws.py: Sending {result.reply.type} to the client")

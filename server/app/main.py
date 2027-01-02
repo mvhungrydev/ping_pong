@@ -1,8 +1,10 @@
 import os
+import time
 
 from fastapi import FastAPI
 
 from app.config import Config
+from app.lobby.heartbeat import Heartbeat
 from app.lobby.lobby import Lobby
 from app.web.health import router as health_router
 from app.web.origins import parse_allowed_origins
@@ -37,3 +39,6 @@ app.state.config = config
 # replaces it before each test.
 print("main.py: Creating the shared lobby")
 app.state.lobby = Lobby(config)
+
+print("main.py: Creating the heartbeat with the real clock")
+app.state.heartbeat = Heartbeat(app.state.lobby, config, time.monotonic)

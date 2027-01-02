@@ -37,9 +37,11 @@ async def websocket_endpoint(websocket: WebSocket):
     #       that has not sent hello. Do not store it on the app: every
     #       connection has its own.
 
+    print("ws.py: Starting the connection with no player")
     player: Player | None = None
 
     # : get the shared lobby once, from websocket.app.state.lobby.
+    print("ws.py: Getting the shared lobby")
     shared_lobby = websocket.app.state.lobby
 
     try:
@@ -83,6 +85,7 @@ async def websocket_endpoint(websocket: WebSocket):
                     if result.player is not None:
                         # The player's repr leaves the token out.
                         print(f"ws.py: Connection joined as {result.player}")
+                        print("ws.py: Keeping the player for this connection")
                         player = result.player
 
                         # AFTER the reply, so the joiner gets welcome first and

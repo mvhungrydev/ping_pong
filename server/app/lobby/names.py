@@ -3,6 +3,7 @@ def clean_name(raw: str, max_length: int) -> str | None:
     # split() with no argument splits on any run of whitespace and drops the
     # empty pieces at both ends, so joining with one space trims the ends and
     # collapses repeated spaces in one go. The case of the letters is kept.
+    print("names.py: Trimming and collapsing the spaces")
     cleaned = " ".join(raw.split())
 
     # Rule 1: only ASCII letters, ASCII digits, spaces, hyphens and
@@ -28,4 +29,5 @@ def clean_name(raw: str, max_length: int) -> str | None:
         print(f"names.py: Refusing name with no letter or digit: {cleaned!r}")
         return None
 
+    print(f"names.py: Accepting the cleaned name: {cleaned!r}")
     return cleaned

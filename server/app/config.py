@@ -21,6 +21,7 @@ class Config:
         drop_after: int = 30,
         idle_timeout: int = 600,
     ):
+        print("config.py: Setting the config values")
         self.points_to_win: int = points_to_win  # first to this many, i.e 11
         self.win_margin: int = win_margin  # lead needed, i.e 2 (11-9 wins, 11-10 goes on)
         self.max_name_length: int = max_name_length  # longest name, i.e 16

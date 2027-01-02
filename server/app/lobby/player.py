@@ -5,6 +5,7 @@ class Player:
     def __init__(
         self, id: str, name: str, color: Color, token: str, sender=None
     ):
+        print(f"player.py: Creating the player {name}")
         self.id: str = id  # random id, key in Lobby.players, i.e id="Xa9kQ2f8Lw4"
         self.name: str = name  # cleaned, unique ignoring case, i.e name="Ann"
         self.color: Color = color  # from the palette, i.e color="red"

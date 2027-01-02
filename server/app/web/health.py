@@ -9,4 +9,5 @@ router = APIRouter()
 # plain function in a worker thread so it never blocks the event loop.
 @router.get("/health")
 def health():
+    print("health.py: Answering the health check")
     return {"status": "ok"}

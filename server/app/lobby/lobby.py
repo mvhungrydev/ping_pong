@@ -20,6 +20,7 @@ class JoinResult:
 
 class Lobby:
     def __init__(self, config: Config):
+        print("lobby.py: Creating an empty lobby")
         self.config = config  # shared settings, i.e Config(max_name_length=16)
         self.players: dict[str, Player] = {}  # id -> Player, i.e {"Xa9": Player(Ann), "Qe2": Player(Ben)}
 
@@ -42,6 +43,7 @@ class Lobby:
             print(f"lobby.py: Refusing invalid name {raw_name!r}")
             return JoinResult(Error(code="invalid_name", message="Invalid name"), None)
 
+        print(f"lobby.py: Checking if the name {cleaned_name!r} is taken")
         for player in self.players.values():
             if player.name.casefold() == cleaned_name.casefold():
                 print(f"lobby.py: Refusing taken name {cleaned_name!r}")
@@ -49,7 +51,9 @@ class Lobby:
                     Error(code="name_taken", message="Name already taken"), None
                 )
 
+        print(f"lobby.py: Choosing the color for {cleaned_name!r}")
         color = clean_color(raw_color, self.config.palette, self.config.default_color)
+        print("lobby.py: Making a player id and a session token")
         player_id = secrets.token_urlsafe(8)
         token = secrets.token_urlsafe(16)
         new_player = Player(
@@ -59,6 +63,7 @@ class Lobby:
         print(f"lobby.py: Adding player {new_player}")
         self.players[player_id] = new_player
 
+        print(f"lobby.py: Building the welcome for player {player_id}")
         welcome_message = Welcome(
             player_id=player_id,
             session_token=token,

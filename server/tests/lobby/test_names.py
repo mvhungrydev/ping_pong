@@ -37,7 +37,7 @@ from tests.adhoc import run_test  # noqa: E402
         ("_a_", "_a_"),
     ],
 )
-def test_clean_name_accepts_valid_names(raw, expected):
+def test_clean_name_accepts_valid_names(raw: str, expected: str):
     print("test_names.py: This test checks that a valid name is accepted and cleaned")
     print(f"test_names.py: Cleaning name: {raw!r}")
     result = clean_name(raw, 16)
@@ -75,7 +75,7 @@ if __name__ == "__main__":
         "Mike@V",
     ],
 )
-def test_clean_name_refuses_invalid_names(raw):
+def test_clean_name_refuses_invalid_names(raw: str):
     print("test_names.py: This test checks that an invalid name is refused")
     print(f"test_names.py: Cleaning invalid name: {raw!r}")
     result = clean_name(raw, 16)

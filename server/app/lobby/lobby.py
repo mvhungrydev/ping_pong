@@ -7,6 +7,7 @@ from app.lobby.player import Player
 from app.protocol.messages import Error, LobbyPlayer, Rules, Welcome
 from app.protocol.messages import Lobby as LobbyMessage
 from app.protocol.send_message import send_message
+from app.protocol.sender import Sender
 
 
 class JoinResult:
@@ -36,7 +37,7 @@ class Lobby:
     #   5. Build the Player, store it, and return JoinResult(Welcome(...,
     #      resumed=False, rules=Rules from config), player).
     # Error messages are fixed sentences: never echo the client's name.
-    def join(self, raw_name: str, raw_color: str | None, sender=None) -> JoinResult:
+    def join(self, raw_name: str, raw_color: str | None, sender: Sender | None = None) -> JoinResult:
         print(f"lobby.py: Joining with name {raw_name!r}")
         cleaned_name = clean_name(raw_name, self.config.max_name_length)
         if cleaned_name is None:

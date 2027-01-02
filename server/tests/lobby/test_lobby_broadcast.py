@@ -22,7 +22,7 @@ class RecordingSender:
     def __init__(self):
         self.sent = []
 
-    async def send_text(self, text):
+    async def send_text(self, text: str):
         print(f"RecordingSender: recording text: {text}")
         self.sent.append(text)
 
@@ -31,7 +31,7 @@ class RecordingSender:
 class FailingSender:
     """Stands in for a socket that has just died: every send raises."""
 
-    async def send_text(self, text):
+    async def send_text(self, text: str):
         print("FailingSender: the socket is dead, raising")
         raise RuntimeError("socket is dead")
 

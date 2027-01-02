@@ -7,6 +7,9 @@ from pathlib import Path
 _this_file = globals().get("__file__") or globals().get("__vsc_ipynb_file__")
 sys.path.insert(0, str(Path(_this_file).resolve().parents[2]))
 
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app.lobby.player import Player  # noqa: E402
 from app.main import app  # noqa: E402
 from tests.adhoc import run_test  # noqa: E402
 
@@ -16,7 +19,7 @@ from tests.adhoc import run_test  # noqa: E402
 
 
 # %%
-def test_hello_gets_welcome(client):
+def test_hello_gets_welcome(client: TestClient):
     print("test_join.py: This test checks that a hello gets a welcome")
     with client.websocket_connect("/ws") as ws:
         print("test_join.py: Sending hello as Mike")
@@ -51,7 +54,7 @@ if __name__ == "__main__":
 
 
 # %%
-def test_second_client_with_taken_name_gets_name_taken(client):
+def test_second_client_with_taken_name_gets_name_taken(client: TestClient):
     print("test_join.py: This test checks that a second client with a taken name gets name_taken")
     # Two connections open at the same time, as two real players would be.
     with client.websocket_connect("/ws") as first:
@@ -84,7 +87,7 @@ if __name__ == "__main__":
 
 
 # %%
-def test_refused_hello_does_not_add_a_player(client):
+def test_refused_hello_does_not_add_a_player(client: TestClient):
     print("test_join.py: This test checks that a refused hello does not add a player")
     with client.websocket_connect("/ws") as first:
         with client.websocket_connect("/ws") as second:
@@ -107,7 +110,7 @@ if __name__ == "__main__":
 
 
 # %%
-def test_bad_name_gets_invalid_name(client):
+def test_bad_name_gets_invalid_name(client: TestClient):
     print("test_join.py: This test checks that a bad name gets invalid_name")
     with client.websocket_connect("/ws") as ws:
         print("test_join.py: Sending hello with the invalid name !!!")
@@ -133,7 +136,7 @@ if __name__ == "__main__":
 
 
 # %%
-def test_unknown_color_is_stored_as_red(client):
+def test_unknown_color_is_stored_as_red(client: TestClient):
     print("test_join.py: This test checks that an unknown color is stored as red")
     with client.websocket_connect("/ws") as ws:
         print("test_join.py: Sending hello with the color chartreuse")
@@ -145,7 +148,7 @@ def test_unknown_color_is_stored_as_red(client):
 
         print(f'test_join.py: Asserting if `reply["type"]`: {reply["type"]!r} equals "welcome"')
         assert reply["type"] == "welcome"
-        stored = list(app.state.lobby.players.values())
+        stored: list[Player] = list(app.state.lobby.players.values())
         print(f"test_join.py: Stored players: {stored}")
         # The server never stores a value the client invented.
         print(f"test_join.py: Asserting if `len(stored)`: {len(stored)!r} equals 1")
@@ -161,7 +164,7 @@ if __name__ == "__main__":
 
 
 # %%
-def test_message_before_hello_gets_not_joined(client):
+def test_message_before_hello_gets_not_joined(client: TestClient):
     print("test_join.py: This test checks that a message before hello gets not_joined")
     with client.websocket_connect("/ws") as ws:
         # swing needs no fields, so the message is valid and only the missing
@@ -189,7 +192,7 @@ if __name__ == "__main__":
 
 
 # %%
-def test_not_joined_keeps_the_connection_open(client):
+def test_not_joined_keeps_the_connection_open(client: TestClient):
     print("test_join.py: This test checks that the connection stays open after not_joined")
     with client.websocket_connect("/ws") as ws:
         print("test_join.py: Sending swing before any hello")
@@ -217,7 +220,7 @@ if __name__ == "__main__":
 
 
 # %%
-def test_second_hello_on_a_joined_connection_is_refused(client):
+def test_second_hello_on_a_joined_connection_is_refused(client: TestClient):
     print("test_join.py: This test checks that a second hello on one connection is refused")
     with client.websocket_connect("/ws") as ws:
         print("test_join.py: Sending hello as Mike")
@@ -246,7 +249,7 @@ def test_second_hello_on_a_joined_connection_is_refused(client):
         assert second["code"] == "bad_message"
 
         # One socket is one player, so no orphan player was added.
-        stored = list(app.state.lobby.players.values())
+        stored: list[Player] = list(app.state.lobby.players.values())
         print(f"test_join.py: Stored players: {stored}")
 
         print(f"test_join.py: Asserting if `len(stored)`: {len(stored)!r} equals 1")

@@ -14,7 +14,7 @@ from tests.adhoc import run_test  # noqa: E402
 
 
 # %%
-def make_lobby(config=None):
+def make_lobby(config: Config | None = None):
     # A fresh, empty lobby for each test, so no test sees another one's players.
     # A test can pass its own Config instead of the defaults.
     return Lobby(config if config is not None else Config())

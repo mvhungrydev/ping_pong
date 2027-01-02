@@ -13,7 +13,7 @@ from app.web.origins import DEFAULT_ORIGIN
 # .nodeid is "file::function". The code after `yield` runs when the test ends,
 # pass or fail.
 @pytest.fixture(autouse=True)
-def test_banner(request):
+def test_banner(request: pytest.FixtureRequest):
     # The leading blank line moves the banner off pytest's own progress line.
     print(f"\n===== RUNNING: {request.node.name} ({request.node.nodeid}) =====")
     yield

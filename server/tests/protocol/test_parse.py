@@ -17,6 +17,7 @@ from app.protocol.messages import (  # noqa: E402
     InviteCancel,
     InviteResponse,
     LeaveMatch,
+    Message,  # noqa: E402
     Move,
     Pong,
     Rematch,
@@ -180,7 +181,7 @@ if __name__ == "__main__":
         ("pong", Pong),
     ],
 )
-def test_parse_message_with_no_fields(type_name, expected_class):
+def test_parse_message_with_no_fields(type_name: str, expected_class: type[Message]):
     print("test_parse.py: This test checks that a message with only a type is parsed into its class")
     # These five messages carry nothing but "type", so one test covers them.
     # json.dumps builds the text, so no quote or brace is typed by hand.
@@ -255,7 +256,7 @@ if __name__ == "__main__":
     ["true", "false", "1.0", "0.0"],
     ids=["true", "false", "float_one", "float_zero"],
 )
-def test_parse_move_dir_that_is_not_an_integer_raises_bad_message(dir_json):
+def test_parse_move_dir_that_is_not_an_integer_raises_bad_message(dir_json: str):
     print("test_parse.py: This test checks that a move dir that is not an integer raises BadMessage")
     # An f-string, not json.dumps: json.dumps would take a Python value, and
     # the whole point is to send these exact characters.

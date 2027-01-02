@@ -9,6 +9,8 @@ sys.path.insert(0, str(Path(_this_file).resolve().parents[2]))
 
 from typing import get_args  # noqa: E402
 
+from pydantic import BaseModel  # noqa: E402
+
 from app.protocol.messages import (  # noqa: E402
     Ball,
     ClientMessage,
@@ -33,7 +35,7 @@ from tests.adhoc import run_test  # noqa: E402
 
 
 # %%
-def field_names(message_class):
+def field_names(message_class: type[BaseModel]):
     # model_json_schema uses the alias ("from"), which is what the table lists.
     # model_fields would give "from_id". "type" is not a table field.
     print(f"test_tables.py: Reading the field names of {message_class.__name__}")
@@ -41,7 +43,7 @@ def field_names(message_class):
 
 
 # %%
-def models_by_type(union):
+def models_by_type(union: object):
     # ClientMessage is Annotated[A | B | ..., Field(...)]. The first get_args
     # unwraps the Annotated, the second lists the classes in the union.
     print("test_tables.py: Reading the message classes from the union")
@@ -51,7 +53,7 @@ def models_by_type(union):
 
 
 # %%
-def allowed_values(message_class, field_name):
+def allowed_values(message_class: type[BaseModel], field_name: str):
     # The table lists the allowed values for a field, which is a closed set of
     # strings or numbers. Pydantic uses Literal to enforce that, so the allowed
     # values are in the Literal's args.
@@ -106,7 +108,7 @@ SERVER_TABLE = {
 
 
 # %%
-def check_table(table, union):
+def check_table(table: dict[str, set[str]], union: object):
     models = models_by_type(union)
     print(f"test_tables.py: Models found in the union: {sorted(models)}")
 

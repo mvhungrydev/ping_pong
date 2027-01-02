@@ -65,7 +65,7 @@ if __name__ == "__main__":
         ("", set()),
     ],
 )
-def test_parse_allowed_origins_cleans_the_list(raw, expected):
+def test_parse_allowed_origins_cleans_the_list(raw: str, expected: set[str]):
     print("test_origins.py: This test checks that the ALLOWED_ORIGINS list is cleaned")
     print(f"test_origins.py: Parsing the variable: {raw!r}")
     result = parse_allowed_origins(raw)
@@ -133,7 +133,7 @@ if __name__ == "__main__":
         ),
     ],
 )
-def test_is_origin_allowed_matches_exactly(origin, allowed, expected):
+def test_is_origin_allowed_matches_exactly(origin: str | None, allowed: set[str], expected: bool):
     print("test_origins.py: This test checks that an origin must match exactly")
     print(f"test_origins.py: Checking origin: {origin!r}")
     result = is_origin_allowed(origin, allowed)

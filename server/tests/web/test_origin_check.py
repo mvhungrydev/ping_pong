@@ -26,7 +26,7 @@ from tests.adhoc import run_test  # noqa: E402
 
 
 # %%
-def test_allowed_origin_is_accepted(client):
+def test_allowed_origin_is_accepted(client: TestClient):
     print("test_origin_check.py: This test checks that an allowed origin can connect")
     print("test_origin_check.py: Connecting with the default allowed origin")
     with client.websocket_connect("/ws"):
@@ -40,7 +40,7 @@ if __name__ == "__main__":
 
 
 # %%
-def test_other_origin_is_refused(client):
+def test_other_origin_is_refused(client: TestClient):
     print("test_origin_check.py: This test checks that another origin is refused")
     print("test_origin_check.py: Connecting with the origin https://evil.example")
     print("test_origin_check.py: Asserting if connecting with the origin https://evil.example raises WebSocketDisconnect")
@@ -62,7 +62,7 @@ if __name__ == "__main__":
 
 
 # %%
-def test_look_alike_origin_is_refused(client):
+def test_look_alike_origin_is_refused(client: TestClient):
     print("test_origin_check.py: This test checks that a look-alike origin is refused")
     print("test_origin_check.py: Connecting with a look-alike origin")
     print(
@@ -109,7 +109,7 @@ if __name__ == "__main__":
 
 
 # %%
-def test_refused_connection_leaves_the_lobby_empty(client):
+def test_refused_connection_leaves_the_lobby_empty(client: TestClient):
     print("test_origin_check.py: This test checks that a refused connection leaves the lobby empty")
     print("test_origin_check.py: Attempting a connection that must be refused")
     print("test_origin_check.py: Asserting if connecting with the origin https://evil.example raises WebSocketDisconnect")
@@ -131,7 +131,7 @@ if __name__ == "__main__":
 
 
 # %%
-def test_origin_from_the_variable_is_accepted(client):
+def test_origin_from_the_variable_is_accepted(client: TestClient):
     print("test_origin_check.py: This test checks that an origin from ALLOWED_ORIGINS can connect")
     # The fixture in tests/web/conftest.py puts a fresh Config on the app
     # before each test, so this cannot leak into the next test.
@@ -150,7 +150,7 @@ if __name__ == "__main__":
 
 
 # %%
-def test_default_origin_is_refused_when_the_set_is_replaced(client):
+def test_default_origin_is_refused_when_the_set_is_replaced(client: TestClient):
     print("test_origin_check.py: This test checks that the default origin is refused when the set is replaced")
     print("test_origin_check.py: Replacing the config: only a.example is allowed")
     app.state.config = Config(allowed_origins={"https://a.example"})
@@ -174,7 +174,7 @@ if __name__ == "__main__":
 
 
 # %%
-def test_preview_origin_is_refused(client):
+def test_preview_origin_is_refused(client: TestClient):
     print("test_origin_check.py: This test checks that a preview origin is refused")
     # Only the production site is allowed. The addresses are made up.
     app.state.config = Config(allowed_origins={"https://my-app.azurestaticapps.net"})

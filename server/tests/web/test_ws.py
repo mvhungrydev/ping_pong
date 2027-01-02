@@ -8,12 +8,13 @@ _this_file = globals().get("__file__") or globals().get("__vsc_ipynb_file__")
 sys.path.insert(0, str(Path(_this_file).resolve().parents[2]))
 
 import pytest  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
 
 from tests.adhoc import run_test  # noqa: E402
 
 
 # %%
-def test_ws_accepts_connection(client):
+def test_ws_accepts_connection(client: TestClient):
     print("test_ws.py: This test checks that the /ws route accepts a connection")
     # Entering the `with` block performs the WebSocket handshake. If the server
     # accepts, the block runs; if it refuses, or the route is missing, the
@@ -31,7 +32,7 @@ if __name__ == "__main__":
 
 
 # %%
-def test_ws_bad_json_gets_error_and_stays_open(client):
+def test_ws_bad_json_gets_error_and_stays_open(client: TestClient):
     print("test_ws.py: This test checks that bad json gets an error and the connection stays open")
     print("test_ws.py: Connecting to /ws to send bad json")
     with client.websocket_connect("/ws") as ws:
@@ -84,7 +85,7 @@ if __name__ == "__main__":
     ],
     ids=["not_json", "unknown_type", "missing_field"],
 )
-def test_ws_any_bad_input_gets_error_and_stays_open(client, bad_text):
+def test_ws_any_bad_input_gets_error_and_stays_open(client: TestClient, bad_text: str):
     print("test_ws.py: This test checks that any bad input gets an error and the connection stays open")
     print(f"test_ws.py: Sending bad input: {bad_text}")
     with client.websocket_connect("/ws") as ws:

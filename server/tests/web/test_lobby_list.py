@@ -7,6 +7,9 @@ from pathlib import Path
 _this_file = globals().get("__file__") or globals().get("__vsc_ipynb_file__")
 sys.path.insert(0, str(Path(_this_file).resolve().parents[2]))
 
+from fastapi.testclient import TestClient  # noqa: E402
+from starlette.testclient import WebSocketTestSession  # noqa: E402
+
 from tests.adhoc import run_test  # noqa: E402
 
 # Reminder for every test below: receive_json waits forever if the server never
@@ -19,7 +22,7 @@ from tests.adhoc import run_test  # noqa: E402
 
 
 # %%
-def test_next_message_after_welcome_is_the_list_with_the_joiner(client):
+def test_next_message_after_welcome_is_the_list_with_the_joiner(client: TestClient):
     print("test_lobby_list.py: This test checks that the message after welcome is the list with the joiner")
     with client.websocket_connect("/ws") as ws:
         print("test_lobby_list.py: Sending hello as Mike")
@@ -49,7 +52,7 @@ if __name__ == "__main__":
 
 
 # %%
-def test_everyone_already_online_gets_the_new_list(client):
+def test_everyone_already_online_gets_the_new_list(client: TestClient):
     print("test_lobby_list.py: This test checks that everyone already online gets the new list")
     with client.websocket_connect("/ws") as a:
         with client.websocket_connect("/ws") as b:
@@ -92,7 +95,7 @@ if __name__ == "__main__":
 
 
 # %%
-def test_list_entries_have_only_the_four_fields(client):
+def test_list_entries_have_only_the_four_fields(client: TestClient):
     print("test_lobby_list.py: This test checks that list entries have only the four fields")
     with client.websocket_connect("/ws") as ws:
         print("test_lobby_list.py: Sending hello as Mike")
@@ -118,7 +121,7 @@ if __name__ == "__main__":
 
 
 # %%
-def test_a_refused_hello_does_not_broadcast(client):
+def test_a_refused_hello_does_not_broadcast(client: TestClient):
     print("test_lobby_list.py: This test checks that a refused hello does not broadcast")
     with client.websocket_connect("/ws") as a:
         with client.websocket_connect("/ws") as b:
@@ -158,7 +161,7 @@ if __name__ == "__main__":
 
 
 # %%
-def test_when_a_player_leaves_the_others_get_a_list_without_them(client):
+def test_when_a_player_leaves_the_others_get_a_list_without_them(client: TestClient):
     print("test_lobby_list.py: This test checks that when a player leaves, the others get a list without them")
     # Ben is the outer block and stays. Ann is the inner block and leaves: the
     # inner block closes first, while Ben is still connected.
@@ -201,7 +204,7 @@ if __name__ == "__main__":
 
 
 # %%
-def test_a_connection_that_never_joined_leaving_changes_nothing(client):
+def test_a_connection_that_never_joined_leaving_changes_nothing(client: TestClient):
     print("test_lobby_list.py: This test checks that a connection that never joined changes nothing when it leaves")
     # Ben is the outer block and stays. The visitor and Cleo are opened inside
     # it, one after the other.
@@ -247,7 +250,7 @@ if __name__ == "__main__":
 
 
 # %%
-def say_hello(ws, name, color):
+def say_hello(ws: WebSocketTestSession, name: str, color: str):
     # Sends hello and reads what the joiner gets back: welcome first, then the
     # list. Returns the list. Only the type of the welcome is printed, because a
     # welcome carries the session token.
@@ -259,7 +262,7 @@ def say_hello(ws, name, color):
 
 
 # %%
-def test_four_players_each_receive_all_four_entries(client):
+def test_four_players_each_receive_all_four_entries(client: TestClient):
     print("test_lobby_list.py: This test checks that four players each receive all four entries")
     with client.websocket_connect("/ws") as ann:
         with client.websocket_connect("/ws") as ben:

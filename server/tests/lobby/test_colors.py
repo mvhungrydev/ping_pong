@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(_this_file).resolve().parents[2]))
 import pytest  # noqa: E402
 
 from app.lobby.colors import clean_color  # noqa: E402
+from app.protocol.messages import Color  # noqa: E402
 from tests.adhoc import run_test  # noqa: E402
 
 # The six palette IDs, defined once here and passed into every call, so the
@@ -19,7 +20,7 @@ PALETTE = ("red", "black", "green", "purple", "orange", "pink")
 
 # %%
 @pytest.mark.parametrize("color", PALETTE)
-def test_clean_color_keeps_each_palette_color(color):
+def test_clean_color_keeps_each_palette_color(color: Color):
     print("test_colors.py: This test checks that a color from the palette is kept")
     print(f"test_colors.py: Cleaning palette color: {color!r}")
     result = clean_color(color, PALETTE, "red")
@@ -51,7 +52,7 @@ if __name__ == "__main__":
         " red",
     ],
 )
-def test_clean_color_replaces_unknown_color_with_the_default(raw):
+def test_clean_color_replaces_unknown_color_with_the_default(raw: str):
     print("test_colors.py: This test checks that an unknown color is replaced with the default")
     print(f"test_colors.py: Cleaning unknown color: {raw!r}")
     result = clean_color(raw, PALETTE, "red")

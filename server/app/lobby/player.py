@@ -1,4 +1,5 @@
 from app.protocol.messages import Color, PlayerStatus
+from app.protocol.sender import Sender
 
 
 class Player:
@@ -8,7 +9,7 @@ class Player:
         name: str,
         color: Color,
         token: str,
-        sender=None,
+        sender: Sender | None = None,
     ):
         print(f"player.py: Creating the player {name}")
         self.id: str = id  # random id, key in Lobby.players, i.e id="Xa9kQ2f8Lw4"

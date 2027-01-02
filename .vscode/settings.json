@@ -4,5 +4,7 @@
     "python.testing.unittestEnabled": false,
     "python.testing.cwd": "${workspaceFolder}/server",
     "python.testing.pytestArgs": ["-s", "tests"],
-    "jupyter.notebookFileRoot": "${workspaceFolder}/server"
+    "jupyter.notebookFileRoot": "${workspaceFolder}/server",
+    "python.analysis.inlayHints.variableTypes": true,
+    "python.analysis.inlayHints.functionReturnTypes": true
 }

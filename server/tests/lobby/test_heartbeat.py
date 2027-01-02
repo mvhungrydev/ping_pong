@@ -29,10 +29,15 @@ class RecordingSender:
     # so each file keeps its own fakes.
     def __init__(self):
         self.sent: list[str] = []  # every text sent to it, i.e ['{"type":"ping"}']
+        self.closed: bool = False  # True once close() is called, i.e False
 
     async def send_text(self, text: str) -> None:
         print(f"RecordingSender: recording text: {text}")
         self.sent.append(text)
+
+    async def close(self) -> None:
+        print("RecordingSender: closing the sender")
+        self.closed = True
 
 
 # %%
@@ -121,7 +126,9 @@ def test_a_ping_is_sent_at_the_interval():
     run(heartbeat.check())
     print(f"test_heartbeat.py: Ann's sender received: {sender.sent}")
 
-    print(f"test_heartbeat.py: Asserting if `len(sender.sent)`: {len(sender.sent)!r} equals 1")
+    print(
+        f"test_heartbeat.py: Asserting if `len(sender.sent)`: {len(sender.sent)!r} equals 1"
+    )
     assert len(sender.sent) == 1
     # Parse the text instead of comparing the raw string, so the test still
     # passes when check() later builds the ping with send_message.
@@ -156,7 +163,9 @@ def test_only_one_ping_per_interval():
     run(heartbeat.check())
     print(f"test_heartbeat.py: Ann's sender received: {sender.sent}")
 
-    print(f"test_heartbeat.py: Asserting if `len(sender.sent)`: {len(sender.sent)!r} equals 1")
+    print(
+        f"test_heartbeat.py: Asserting if `len(sender.sent)`: {len(sender.sent)!r} equals 1"
+    )
     assert len(sender.sent) == 1
 
     # 5 s after the ping: the next one is not due for another 10 s.
@@ -165,7 +174,9 @@ def test_only_one_ping_per_interval():
     run(heartbeat.check())
     print(f"test_heartbeat.py: Ann's sender received: {sender.sent}")
 
-    print(f"test_heartbeat.py: Asserting if `len(sender.sent)`: {len(sender.sent)!r} equals 1")
+    print(
+        f"test_heartbeat.py: Asserting if `len(sender.sent)`: {len(sender.sent)!r} equals 1"
+    )
     assert len(sender.sent) == 1
 
     # 29.9 s is the last moment before the silent rule (30 s) would drop Ann,
@@ -176,10 +187,84 @@ def test_only_one_ping_per_interval():
     run(heartbeat.check())
     print(f"test_heartbeat.py: Ann's sender received: {sender.sent}")
 
-    print(f"test_heartbeat.py: Asserting if `len(sender.sent)`: {len(sender.sent)!r} equals 1")
+    print(
+        f"test_heartbeat.py: Asserting if `len(sender.sent)`: {len(sender.sent)!r} equals 1"
+    )
     assert len(sender.sent) == 1
 
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
     run_test("tests/lobby/test_heartbeat.py", "test_only_one_ping_per_interval")
+
+
+# %%
+def test_a_silent_player_is_removed():
+    print(
+        "test_heartbeat.py: This test checks that a silent player is removed and the others are told"
+    )
+    config = Config()
+    lobby = Lobby(config)
+    clock = FakeClock()
+    ann_sender = RecordingSender()
+    ben_sender = RecordingSender()
+
+    print("test_heartbeat.py: Joining Ann and Ben")
+    ann = lobby.join("Ann", "pink", ann_sender)
+    ben = lobby.join("Ben", "black", ben_sender)
+    heartbeat = Heartbeat(lobby, config, clock)
+    print("test_heartbeat.py: Tracking Ann and Ben at time 0")
+    heartbeat.track(ann.player)
+    heartbeat.track(ben.player)
+
+    # Exactly the drop_after limit: the rule uses >=, so Ann is dropped now.
+    clock.advance(30.0)
+    # Stands in for a pong from Ben, which is not handled yet. It comes AFTER the
+    # advance: before it, Ben would be as silent as Ann.
+    print("test_heartbeat.py: Marking Ben as heard from at 30 seconds")
+    ben.player.last_heard = clock()
+
+    print("test_heartbeat.py: Checking at 30 seconds")
+    run(heartbeat.check())
+    print(
+        f"test_heartbeat.py: Players left in the lobby: {list(lobby.players.values())}"
+    )
+
+    print(
+        f"test_heartbeat.py: Asserting if `ann.player.id`: {ann.player.id!r} is not in the `lobby.players`: {lobby.players}"
+    )
+    assert ann.player.id not in lobby.players
+
+    print(
+        f"test_heartbeat.py: Asserting if `ben.player.id`: {ben.player.id!r} is in the `lobby.players`: {lobby.players}"
+    )
+    assert ben.player.id in lobby.players
+
+    print(
+        f"test_heartbeat.py: Asserting if `ann_sender.closed`: {ann_sender.closed} is True"
+    )
+    assert ann_sender.closed is True
+
+    print(
+        f"test_heartbeat.py: Asserting if `ben_sender.closed`: {ben_sender.closed} is False"
+    )
+    assert ben_sender.closed is False
+
+    # The LAST message: Ben is pinged during the loop, and the list is broadcast
+    # after it.
+    last_message = json.loads(ben_sender.sent[-1])
+    print(
+        f"test_heartbeat.py: Asserting if `last_message['type']`: {last_message['type']!r} equals 'lobby'"
+    )
+    assert last_message["type"] == "lobby"
+
+    names = [entry["name"] for entry in last_message["players"]]
+    print(f"test_heartbeat.py: Asserting if `names`: {names} equals ['Ben']")
+    assert names == ["Ben"]
+
+
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test("tests/lobby/test_heartbeat.py", "test_a_silent_player_is_removed")
+
+# %%

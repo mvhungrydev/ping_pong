@@ -1,6 +1,18 @@
-import pytest
+# %%
+# Run this cell first in the interactive window. It puts server/ on the import
+# path and loads the helper that runs a single test. pytest does not need it.
+import sys
+from pathlib import Path
+
+_this_file = globals().get("__file__") or globals().get("__vsc_ipynb_file__")
+sys.path.insert(0, str(Path(_this_file).resolve().parents[2]))
+
+import pytest  # noqa: E402
+
+from tests.adhoc import run_test  # noqa: E402
 
 
+# %%
 def test_ws_accepts_connection(client):
     # Entering the `with` block performs the WebSocket handshake. If the server
     # accepts, the block runs; if it refuses, or the route is missing, the
@@ -12,6 +24,12 @@ def test_ws_accepts_connection(client):
         pass
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_ws_accepts_connection")
+
+
+# %%
 def test_ws_bad_json_gets_error_and_stays_open(client):
     print("test_ws.py: Connecting to /ws to send bad json")
     with client.websocket_connect("/ws") as ws:
@@ -39,6 +57,12 @@ def test_ws_bad_json_gets_error_and_stays_open(client):
         assert reply["code"] == "bad_message"
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_ws_bad_json_gets_error_and_stays_open")
+
+
+# %%
 # Runs once per kind of bad input. ids gives each case a short name, so the
 # report says which kind failed instead of printing the raw text.
 @pytest.mark.parametrize(
@@ -67,3 +91,8 @@ def test_ws_any_bad_input_gets_error_and_stays_open(client, bad_text):
         print(f"test_ws.py: Second reply: {reply}")
         assert reply["type"] == "error"
         assert reply["code"] == "bad_message"
+
+
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_ws_any_bad_input_gets_error_and_stays_open")

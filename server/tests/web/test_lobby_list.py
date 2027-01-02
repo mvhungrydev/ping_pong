@@ -1,3 +1,14 @@
+# %%
+# Run this cell first in the interactive window. It puts server/ on the import
+# path and loads the helper that runs a single test. pytest does not need it.
+import sys
+from pathlib import Path
+
+_this_file = globals().get("__file__") or globals().get("__vsc_ipynb_file__")
+sys.path.insert(0, str(Path(_this_file).resolve().parents[2]))
+
+from tests.adhoc import run_test  # noqa: E402
+
 # Reminder for every test below: receive_json waits forever if the server never
 # sends the message, so a missing list HANGS the test. Run these with a timeout
 # (rmt does this for you). Use the `client` fixture from tests/conftest.py.
@@ -7,6 +18,7 @@
 # nothing.
 
 
+# %%
 def test_next_message_after_welcome_is_the_list_with_the_joiner(client):
     with client.websocket_connect("/ws") as ws:
         print("test_lobby_list.py: Sending hello as Mike")
@@ -26,6 +38,12 @@ def test_next_message_after_welcome_is_the_list_with_the_joiner(client):
         assert welcome["player_id"] in ids
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_next_message_after_welcome_is_the_list_with_the_joiner")
+
+
+# %%
 def test_everyone_already_online_gets_the_new_list(client):
     with client.websocket_connect("/ws") as a:
         with client.websocket_connect("/ws") as b:
@@ -54,6 +72,12 @@ def test_everyone_already_online_gets_the_new_list(client):
             assert len(b_list["players"]) == 2
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_everyone_already_online_gets_the_new_list")
+
+
+# %%
 def test_list_entries_have_only_the_four_fields(client):
     with client.websocket_connect("/ws") as ws:
         print("test_lobby_list.py: Sending hello as Mike")
@@ -69,6 +93,12 @@ def test_list_entries_have_only_the_four_fields(client):
         assert set(entry.keys()) == {"player_id", "name", "color", "status"}
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_list_entries_have_only_the_four_fields")
+
+
+# %%
 def test_a_refused_hello_does_not_broadcast(client):
     with client.websocket_connect("/ws") as a:
         with client.websocket_connect("/ws") as b:
@@ -98,6 +128,12 @@ def test_a_refused_hello_does_not_broadcast(client):
                 assert names == ["Cleo", "Mike"]
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_a_refused_hello_does_not_broadcast")
+
+
+# %%
 def test_when_a_player_leaves_the_others_get_a_list_without_them(client):
     # Ben is the outer block and stays. Ann is the inner block and leaves: the
     # inner block closes first, while Ben is still connected.
@@ -131,6 +167,12 @@ def test_when_a_player_leaves_the_others_get_a_list_without_them(client):
         assert names == ["Ben"]
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_when_a_player_leaves_the_others_get_a_list_without_them")
+
+
+# %%
 def test_a_connection_that_never_joined_leaving_changes_nothing(client):
     # Ben is the outer block and stays. The visitor and Cleo are opened inside
     # it, one after the other.
@@ -167,6 +209,12 @@ def test_a_connection_that_never_joined_leaving_changes_nothing(client):
             assert names == ["Ben", "Cleo"]
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_a_connection_that_never_joined_leaving_changes_nothing")
+
+
+# %%
 def say_hello(ws, name, color):
     # Sends hello and reads what the joiner gets back: welcome first, then the
     # list. Returns the list. Only the type of the welcome is printed, because a
@@ -178,6 +226,7 @@ def say_hello(ws, name, color):
     return ws.receive_json()
 
 
+# %%
 def test_four_players_each_receive_all_four_entries(client):
     with client.websocket_connect("/ws") as ann:
         with client.websocket_connect("/ws") as ben:
@@ -223,3 +272,8 @@ def test_four_players_each_receive_all_four_entries(client):
 
                         ids = {entry["player_id"] for entry in lobby_list["players"]}
                         assert ids == first_ids
+
+
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_four_players_each_receive_all_four_entries")

@@ -1,12 +1,23 @@
-import pytest
+# %%
+# Run this cell first in the interactive window. It puts server/ on the import
+# path and loads the helper that runs a single test. pytest does not need it.
+import sys
+from pathlib import Path
 
-from app.web.origins import (
+_this_file = globals().get("__file__") or globals().get("__vsc_ipynb_file__")
+sys.path.insert(0, str(Path(_this_file).resolve().parents[2]))
+
+import pytest  # noqa: E402
+
+from app.web.origins import (  # noqa: E402
     DEFAULT_ORIGIN,
     is_origin_allowed,
     parse_allowed_origins,
 )
+from tests.adhoc import run_test  # noqa: E402
 
 
+# %%
 def test_unset_variable_allows_only_the_default_origin():
     print("test_origins.py: Parsing an unset variable: None")
     result = parse_allowed_origins(None)
@@ -16,6 +27,12 @@ def test_unset_variable_allows_only_the_default_origin():
     assert result == {DEFAULT_ORIGIN}
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_unset_variable_allows_only_the_default_origin")
+
+
+# %%
 @pytest.mark.parametrize(
     "raw, expected",
     [
@@ -52,9 +69,16 @@ def test_parse_allowed_origins_cleans_the_list(raw, expected):
     assert result == expected
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_parse_allowed_origins_cleans_the_list")
+
+
+# %%
 DEFAULT_SET = {DEFAULT_ORIGIN}
 
 
+# %%
 @pytest.mark.parametrize(
     "origin, allowed, expected",
     [
@@ -115,3 +139,8 @@ def test_is_origin_allowed_matches_exactly(origin, allowed, expected):
     # "is" and not "==": the expected values are real booleans, so a stub that
     # returns None must fail, not pass.
     assert result is expected
+
+
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_is_origin_allowed_matches_exactly")

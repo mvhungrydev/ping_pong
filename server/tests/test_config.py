@@ -1,7 +1,18 @@
-from app.config import Config
-from app.web.origins import DEFAULT_ORIGIN
+# %%
+# Run this cell first in the interactive window. It puts server/ on the import
+# path and loads the helper that runs a single test. pytest does not need it.
+import sys
+from pathlib import Path
+
+_this_file = globals().get("__file__") or globals().get("__vsc_ipynb_file__")
+sys.path.insert(0, str(Path(_this_file).resolve().parents[1]))
+
+from app.config import Config  # noqa: E402
+from app.web.origins import DEFAULT_ORIGIN  # noqa: E402
+from tests.adhoc import run_test  # noqa: E402
 
 
+# %%
 def test_config_defaults_match_the_docs():
     print("test_config.py: Building Config with no arguments")
     config = Config()
@@ -14,6 +25,12 @@ def test_config_defaults_match_the_docs():
     assert config.default_color == "red"
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_config_defaults_match_the_docs")
+
+
+# %%
 def test_config_palette_has_the_six_colors():
     print("test_config.py: Building Config to read its palette")
     config = Config()
@@ -25,6 +42,12 @@ def test_config_palette_has_the_six_colors():
     assert len(config.palette) == len(set(config.palette))
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_config_palette_has_the_six_colors")
+
+
+# %%
 def test_config_accepts_its_own_values():
     print("test_config.py: Building Config with max_name_length 5")
     config = Config(max_name_length=5)
@@ -36,6 +59,12 @@ def test_config_accepts_its_own_values():
     assert config.points_to_win == 11
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_config_accepts_its_own_values")
+
+
+# %%
 def test_config_allows_only_the_default_origin_by_default():
     print("test_config.py: Building Config to read its allowed origins")
     config = Config()
@@ -45,6 +74,12 @@ def test_config_allows_only_the_default_origin_by_default():
     assert config.allowed_origins == {DEFAULT_ORIGIN}
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_config_allows_only_the_default_origin_by_default")
+
+
+# %%
 def test_config_accepts_its_own_allowed_origins():
     print("test_config.py: Building Config with its own allowed origins")
     config = Config(allowed_origins={"https://a.example"})
@@ -55,6 +90,12 @@ def test_config_accepts_its_own_allowed_origins():
     assert Config(allowed_origins=set()).allowed_origins == set()
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_config_accepts_its_own_allowed_origins")
+
+
+# %%
 def test_config_heartbeat_defaults_match_the_docs():
     print("test_config.py: Building Config to read its heartbeat settings")
     config = Config()
@@ -70,6 +111,12 @@ def test_config_heartbeat_defaults_match_the_docs():
     assert config.idle_timeout == 600
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_config_heartbeat_defaults_match_the_docs")
+
+
+# %%
 def test_config_accepts_its_own_heartbeat_values():
     print("test_config.py: Building Config with ping_interval 1 and drop_after 2")
     config = Config(ping_interval=1, drop_after=2)
@@ -80,3 +127,8 @@ def test_config_accepts_its_own_heartbeat_values():
     assert config.drop_after == 2
     # The one not passed keeps its default.
     assert config.idle_timeout == 600
+
+
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_config_accepts_its_own_heartbeat_values")

@@ -1,10 +1,21 @@
-from app.main import app
+# %%
+# Run this cell first in the interactive window. It puts server/ on the import
+# path and loads the helper that runs a single test. pytest does not need it.
+import sys
+from pathlib import Path
+
+_this_file = globals().get("__file__") or globals().get("__vsc_ipynb_file__")
+sys.path.insert(0, str(Path(_this_file).resolve().parents[2]))
+
+from app.main import app  # noqa: E402
+from tests.adhoc import run_test  # noqa: E402
 
 # A reminder for every test below: receive_json waits forever if the server
 # never replies, so a missing reply HANGS the test. Run these with a timeout
 # (rmt does this for you).
 
 
+# %%
 def test_hello_gets_welcome(client):
     with client.websocket_connect("/ws") as ws:
         print("test_join.py: Sending hello as Mike")
@@ -23,6 +34,12 @@ def test_hello_gets_welcome(client):
         assert reply["rules"] == {"points_to_win": 11, "win_margin": 2}
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_hello_gets_welcome")
+
+
+# %%
 def test_second_client_with_taken_name_gets_name_taken(client):
     # Two connections open at the same time, as two real players would be.
     with client.websocket_connect("/ws") as first:
@@ -44,6 +61,12 @@ def test_second_client_with_taken_name_gets_name_taken(client):
             assert second_reply["code"] == "name_taken"
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_second_client_with_taken_name_gets_name_taken")
+
+
+# %%
 def test_refused_hello_does_not_add_a_player(client):
     with client.websocket_connect("/ws") as first:
         with client.websocket_connect("/ws") as second:
@@ -59,6 +82,12 @@ def test_refused_hello_does_not_add_a_player(client):
             assert len(app.state.lobby.players) == 1
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_refused_hello_does_not_add_a_player")
+
+
+# %%
 def test_bad_name_gets_invalid_name(client):
     with client.websocket_connect("/ws") as ws:
         print("test_join.py: Sending hello with the invalid name !!!")
@@ -73,6 +102,12 @@ def test_bad_name_gets_invalid_name(client):
         assert len(app.state.lobby.players) == 0
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_bad_name_gets_invalid_name")
+
+
+# %%
 def test_unknown_color_is_stored_as_red(client):
     with client.websocket_connect("/ws") as ws:
         print("test_join.py: Sending hello with the color chartreuse")
@@ -90,6 +125,12 @@ def test_unknown_color_is_stored_as_red(client):
         assert stored[0].color == "red"
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_unknown_color_is_stored_as_red")
+
+
+# %%
 def test_message_before_hello_gets_not_joined(client):
     with client.websocket_connect("/ws") as ws:
         # swing needs no fields, so the message is valid and only the missing
@@ -107,6 +148,12 @@ def test_message_before_hello_gets_not_joined(client):
         assert len(app.state.lobby.players) == 0
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_message_before_hello_gets_not_joined")
+
+
+# %%
 def test_not_joined_keeps_the_connection_open(client):
     with client.websocket_connect("/ws") as ws:
         print("test_join.py: Sending swing before any hello")
@@ -125,6 +172,12 @@ def test_not_joined_keeps_the_connection_open(client):
         assert reply["type"] == "welcome"
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_not_joined_keeps_the_connection_open")
+
+
+# %%
 def test_second_hello_on_a_joined_connection_is_refused(client):
     with client.websocket_connect("/ws") as ws:
         print("test_join.py: Sending hello as Mike")
@@ -152,3 +205,8 @@ def test_second_hello_on_a_joined_connection_is_refused(client):
         print(f"test_join.py: Stored players: {stored}")
         assert len(stored) == 1
         assert stored[0].name == "Mike"
+
+
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_second_hello_on_a_joined_connection_is_refused")

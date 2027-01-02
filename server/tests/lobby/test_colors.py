@@ -1,12 +1,24 @@
-import pytest
+# %%
+# Run this cell first in the interactive window. It puts server/ on the import
+# path and loads the helper that runs a single test. pytest does not need it.
+import sys
+from pathlib import Path
 
-from app.lobby.colors import clean_color
+_this_file = globals().get("__file__") or globals().get("__vsc_ipynb_file__")
+sys.path.insert(0, str(Path(_this_file).resolve().parents[2]))
 
+import pytest  # noqa: E402
+
+from app.lobby.colors import clean_color  # noqa: E402
+from tests.adhoc import run_test  # noqa: E402
+
+# %%
 # The six palette IDs, defined once here and passed into every call, so the
 # tests do not need the config object.
 PALETTE = ("red", "black", "green", "purple", "orange", "pink")
 
 
+# %%
 @pytest.mark.parametrize("color", PALETTE)
 def test_clean_color_keeps_each_palette_color(color):
     print(f"test_colors.py: Cleaning palette color: {color!r}")
@@ -17,6 +29,12 @@ def test_clean_color_keeps_each_palette_color(color):
     assert result == color
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_clean_color_keeps_each_palette_color")
+
+
+# %%
 @pytest.mark.parametrize(
     "raw",
     [
@@ -41,6 +59,12 @@ def test_clean_color_replaces_unknown_color_with_the_default(raw):
     assert result == "red"
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_clean_color_replaces_unknown_color_with_the_default")
+
+
+# %%
 def test_clean_color_replaces_missing_color_with_the_default():
     print("test_colors.py: Cleaning a missing color: None")
     result = clean_color(None, PALETTE, "red")
@@ -50,6 +74,12 @@ def test_clean_color_replaces_missing_color_with_the_default():
     assert result == "red"
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_clean_color_replaces_missing_color_with_the_default")
+
+
+# %%
 def test_clean_color_uses_the_default_it_is_given():
     print("test_colors.py: Cleaning unknown color with the default green")
     result = clean_color("chartreuse", PALETTE, "green")
@@ -57,3 +87,8 @@ def test_clean_color_uses_the_default_it_is_given():
 
     # A different default must come back, so "red" is not hard-coded.
     assert result == "green"
+
+
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_clean_color_uses_the_default_it_is_given")

@@ -1,8 +1,19 @@
-import pytest
+# %%
+# Run this cell first in the interactive window. It puts server/ on the import
+# path and loads the helper that runs a single test. pytest does not need it.
+import sys
+from pathlib import Path
 
-from app.lobby.names import clean_name
+_this_file = globals().get("__file__") or globals().get("__vsc_ipynb_file__")
+sys.path.insert(0, str(Path(_this_file).resolve().parents[2]))
+
+import pytest  # noqa: E402
+
+from app.lobby.names import clean_name  # noqa: E402
+from tests.adhoc import run_test  # noqa: E402
 
 
+# %%
 @pytest.mark.parametrize(
     "raw, expected",
     [
@@ -34,6 +45,12 @@ def test_clean_name_accepts_valid_names(raw, expected):
     assert result == expected
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_clean_name_accepts_valid_names")
+
+
+# %%
 @pytest.mark.parametrize(
     "raw",
     [
@@ -63,3 +80,8 @@ def test_clean_name_refuses_invalid_names(raw):
 
     # A refused name returns None, not an empty or partly cleaned string.
     assert result is None
+
+
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_clean_name_refuses_invalid_names")

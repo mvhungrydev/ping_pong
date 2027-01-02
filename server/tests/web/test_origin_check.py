@@ -1,9 +1,19 @@
-import pytest
-from fastapi.testclient import TestClient
-from starlette.websockets import WebSocketDisconnect
+# %%
+# Run this cell first in the interactive window. It puts server/ on the import
+# path and loads the helper that runs a single test. pytest does not need it.
+import sys
+from pathlib import Path
 
-from app.config import Config
-from app.main import app
+_this_file = globals().get("__file__") or globals().get("__vsc_ipynb_file__")
+sys.path.insert(0, str(Path(_this_file).resolve().parents[2]))
+
+import pytest  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+from starlette.websockets import WebSocketDisconnect  # noqa: E402
+
+from app.config import Config  # noqa: E402
+from app.main import app  # noqa: E402
+from tests.adhoc import run_test  # noqa: E402
 
 # How a refusal looks from a test: when the server closes the socket BEFORE
 # accepting, the handshake fails and websocket_connect(...) itself raises
@@ -14,6 +24,7 @@ from app.main import app
 # default. A plain TestClient(app) sends no Origin header at all.
 
 
+# %%
 def test_allowed_origin_is_accepted(client):
     print("test_origin_check.py: Connecting with the default allowed origin")
     with client.websocket_connect("/ws"):
@@ -21,6 +32,12 @@ def test_allowed_origin_is_accepted(client):
         print("test_origin_check.py: Connection was accepted")
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_allowed_origin_is_accepted")
+
+
+# %%
 def test_other_origin_is_refused(client):
     print("test_origin_check.py: Connecting with the origin https://evil.example")
     with pytest.raises(WebSocketDisconnect) as error:
@@ -34,6 +51,12 @@ def test_other_origin_is_refused(client):
     assert error.value.code == 1008
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_other_origin_is_refused")
+
+
+# %%
 def test_look_alike_origin_is_refused(client):
     print("test_origin_check.py: Connecting with a look-alike origin")
     with pytest.raises(WebSocketDisconnect) as error:
@@ -47,6 +70,12 @@ def test_look_alike_origin_is_refused(client):
     assert error.value.code == 1008
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_look_alike_origin_is_refused")
+
+
+# %%
 def test_missing_origin_header_is_refused():
     # A plain client, built here on purpose: the fixture would add the header.
     plain_client = TestClient(app)
@@ -60,6 +89,12 @@ def test_missing_origin_header_is_refused():
     assert error.value.code == 1008
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_missing_origin_header_is_refused")
+
+
+# %%
 def test_refused_connection_leaves_the_lobby_empty(client):
     print("test_origin_check.py: Attempting a connection that must be refused")
     with pytest.raises(WebSocketDisconnect):
@@ -73,6 +108,12 @@ def test_refused_connection_leaves_the_lobby_empty(client):
     assert len(app.state.lobby.players) == 0
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_refused_connection_leaves_the_lobby_empty")
+
+
+# %%
 def test_origin_from_the_variable_is_accepted(client):
     # The fixture in tests/web/conftest.py puts a fresh Config on the app
     # before each test, so this cannot leak into the next test.
@@ -85,6 +126,12 @@ def test_origin_from_the_variable_is_accepted(client):
         print("test_origin_check.py: Connection was accepted")
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_origin_from_the_variable_is_accepted")
+
+
+# %%
 def test_default_origin_is_refused_when_the_set_is_replaced(client):
     print("test_origin_check.py: Replacing the config: only a.example is allowed")
     app.state.config = Config(allowed_origins={"https://a.example"})
@@ -100,6 +147,12 @@ def test_default_origin_is_refused_when_the_set_is_replaced(client):
     assert error.value.code == 1008
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_default_origin_is_refused_when_the_set_is_replaced")
+
+
+# %%
 def test_preview_origin_is_refused(client):
     # Only the production site is allowed. The addresses are made up.
     app.state.config = Config(allowed_origins={"https://my-app.azurestaticapps.net"})
@@ -116,3 +169,8 @@ def test_preview_origin_is_refused(client):
     # passes because the match is exact; it is here to name the criterion, so
     # a pattern added later fails with a clear name.
     assert error.value.code == 1008
+
+
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_preview_origin_is_refused")

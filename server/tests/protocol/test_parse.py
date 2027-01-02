@@ -1,8 +1,17 @@
-import json
+# %%
+# Run this cell first in the interactive window. It puts server/ on the import
+# path and loads the helper that runs a single test. pytest does not need it.
+import sys
+from pathlib import Path
 
-import pytest
+_this_file = globals().get("__file__") or globals().get("__vsc_ipynb_file__")
+sys.path.insert(0, str(Path(_this_file).resolve().parents[2]))
 
-from app.protocol.messages import (
+import json  # noqa: E402
+
+import pytest  # noqa: E402
+
+from app.protocol.messages import (  # noqa: E402
     Hello,
     Invite,
     InviteCancel,
@@ -13,9 +22,11 @@ from app.protocol.messages import (
     Rematch,
     Swing,
 )
-from app.protocol.parse import BadMessage, parse_client_message
+from app.protocol.parse import BadMessage, parse_client_message  # noqa: E402
+from tests.adhoc import run_test  # noqa: E402
 
 
+# %%
 def test_parse_valid_hello():
     text = '{"type": "hello", "name": "Mike", "color": "red"}'
 
@@ -32,6 +43,12 @@ def test_parse_valid_hello():
     assert message.session_token is None
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_parse_valid_hello")
+
+
+# %%
 def test_parse_text_that_is_not_json_raises_bad_message():
     # Plain words, not JSON. This is the first of the two kinds of bad input:
     # it fails at the JSON step, before any field is checked.
@@ -46,6 +63,12 @@ def test_parse_text_that_is_not_json_raises_bad_message():
     print("test_parse.py: BadMessage was raised as expected")
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_parse_text_that_is_not_json_raises_bad_message")
+
+
+# %%
 def test_parse_unknown_type_raises_bad_message():
     # Valid JSON, but "zzz" is not one of the nine client messages. This is the
     # second kind of bad input: the JSON step succeeds, and the union cannot
@@ -60,6 +83,12 @@ def test_parse_unknown_type_raises_bad_message():
     print("test_parse.py: BadMessage was raised as expected")
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_parse_unknown_type_raises_bad_message")
+
+
+# %%
 def test_parse_missing_field_raises_bad_message():
     # A hello with "type" and "color" but no "name". This is a third kind of
     # bad input: the JSON is valid and the type is known, so the union picks
@@ -74,6 +103,12 @@ def test_parse_missing_field_raises_bad_message():
     print("test_parse.py: BadMessage was raised as expected")
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_parse_missing_field_raises_bad_message")
+
+
+# %%
 def test_parse_wrong_value_raises_bad_message():
     # A move whose "dir" is 2. The only allowed values are -1, 0 and 1, so 2 is
     # a wrong value in an otherwise complete message: the type is known and no
@@ -90,6 +125,12 @@ def test_parse_wrong_value_raises_bad_message():
     print("test_parse.py: BadMessage was raised as expected")
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_parse_wrong_value_raises_bad_message")
+
+
+# %%
 def test_parse_valid_move():
     text = '{"type": "move", "dir": -1}'
 
@@ -104,6 +145,12 @@ def test_parse_valid_move():
     assert message.dir == -1
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_parse_valid_move")
+
+
+# %%
 # Runs once per case, and pytest reports each case on its own line, so a
 # failure names the message type that broke.
 @pytest.mark.parametrize(
@@ -129,6 +176,12 @@ def test_parse_message_with_no_fields(type_name, expected_class):
     assert isinstance(message, expected_class)
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_parse_message_with_no_fields")
+
+
+# %%
 def test_parse_valid_invite_response():
     text = json.dumps({"type": "invite_response", "from": "p1", "accept": True})
 
@@ -141,6 +194,12 @@ def test_parse_valid_invite_response():
     assert message.accept is True
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_parse_valid_invite_response")
+
+
+# %%
 def test_parse_valid_invite():
     text = json.dumps({"type": "invite", "to": "p2"})
 
@@ -155,6 +214,12 @@ def test_parse_valid_invite():
     assert message.to == "p2"
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_parse_valid_invite")
+
+
+# %%
 # Runs once per case. The dir value is written as raw JSON text on purpose:
 # Python would turn True and 1.0 into other values before they reach the parser.
 @pytest.mark.parametrize(
@@ -177,6 +242,12 @@ def test_parse_move_dir_that_is_not_an_integer_raises_bad_message(dir_json):
     print("test_parse.py: BadMessage was raised as expected")
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_parse_move_dir_that_is_not_an_integer_raises_bad_message")
+
+
+# %%
 def test_parse_hello_without_color_gives_none():
     # The color is optional: a client may leave it out, and the palette
     # function picks the default later.
@@ -190,6 +261,12 @@ def test_parse_hello_without_color_gives_none():
     assert message.color is None
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_parse_hello_without_color_gives_none")
+
+
+# %%
 def test_parse_hello_with_unknown_color_keeps_the_value():
     # The parser only accepts the text. Replacing an unknown color with the
     # default is the job of the palette function, not the parser.
@@ -203,6 +280,12 @@ def test_parse_hello_with_unknown_color_keeps_the_value():
     assert message.color == "chartreuse"
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_parse_hello_with_unknown_color_keeps_the_value")
+
+
+# %%
 def test_parse_hello_with_non_string_color_raises_bad_message():
     # A number is not text at all, so it is still refused. Pydantic does not
     # turn an int into a string, and this guards the loosened type.
@@ -213,3 +296,8 @@ def test_parse_hello_with_non_string_color_raises_bad_message():
         parse_client_message(text)
 
     print("test_parse.py: BadMessage was raised as expected")
+
+
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_parse_hello_with_non_string_color_raises_bad_message")

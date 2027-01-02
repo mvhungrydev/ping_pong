@@ -1,13 +1,25 @@
-from app.config import Config
-from app.lobby.lobby import Lobby
+# %%
+# Run this cell first in the interactive window. It puts server/ on the import
+# path and loads the helper that runs a single test. pytest does not need it.
+import sys
+from pathlib import Path
+
+_this_file = globals().get("__file__") or globals().get("__vsc_ipynb_file__")
+sys.path.insert(0, str(Path(_this_file).resolve().parents[2]))
+
+from app.config import Config  # noqa: E402
+from app.lobby.lobby import Lobby  # noqa: E402
+from tests.adhoc import run_test  # noqa: E402
 
 
+# %%
 def make_lobby():
     # A fresh, empty lobby for each test. The test file names must stay unique,
     # so this helper is local to this file.
     return Lobby(Config())
 
 
+# %%
 def test_removing_a_player_takes_them_out_of_the_lobby():
     lobby = make_lobby()
     ann = lobby.join("Ann", "pink")
@@ -20,6 +32,12 @@ def test_removing_a_player_takes_them_out_of_the_lobby():
     assert lobby.players == {}
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_removing_a_player_takes_them_out_of_the_lobby")
+
+
+# %%
 def test_removing_a_player_frees_their_name():
     lobby = make_lobby()
     first = lobby.join("Ann", "pink")
@@ -37,6 +55,12 @@ def test_removing_a_player_frees_their_name():
     assert second.player is not None
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_removing_a_player_frees_their_name")
+
+
+# %%
 def test_removing_one_player_leaves_the_others():
     lobby = make_lobby()
     ann = lobby.join("Ann", "pink")
@@ -54,6 +78,12 @@ def test_removing_one_player_leaves_the_others():
     assert names == ["Ben"]
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_removing_one_player_leaves_the_others")
+
+
+# %%
 def test_removing_an_unknown_id_does_nothing():
     lobby = make_lobby()
     ann = lobby.join("Ann", "pink")
@@ -65,3 +95,8 @@ def test_removing_an_unknown_id_does_nothing():
 
     print(f"test_lobby_remove.py: Players left: {lobby.players}")
     assert list(lobby.players) == [ann.player.id]
+
+
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_removing_an_unknown_id_does_nothing")

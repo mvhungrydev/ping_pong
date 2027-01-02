@@ -1,10 +1,21 @@
-import asyncio
-import json
+# %%
+# Run this cell first in the interactive window. It puts server/ on the import
+# path and loads the helper that runs a single test. pytest does not need it.
+import sys
+from pathlib import Path
 
-from app.config import Config
-from app.lobby.lobby import Lobby
+_this_file = globals().get("__file__") or globals().get("__vsc_ipynb_file__")
+sys.path.insert(0, str(Path(_this_file).resolve().parents[2]))
+
+import asyncio  # noqa: E402
+import json  # noqa: E402
+
+from app.config import Config  # noqa: E402
+from app.lobby.lobby import Lobby  # noqa: E402
+from tests.adhoc import run_test  # noqa: E402
 
 
+# %%
 class RecordingSender:
     """Stands in for a websocket. Records every text sent to it."""
 
@@ -16,6 +27,7 @@ class RecordingSender:
         self.sent.append(text)
 
 
+# %%
 class FailingSender:
     """Stands in for a socket that has just died: every send raises."""
 
@@ -24,12 +36,14 @@ class FailingSender:
         raise RuntimeError("socket is dead")
 
 
+# %%
 def make_lobby():
     # A fresh, empty lobby for each test. The test file names must stay
     # unique, so this helper is local.
     return Lobby(Config())
 
 
+# %%
 def test_broadcast_sends_the_list_to_everyone():
     lobby = make_lobby()
     senders = [RecordingSender(), RecordingSender(), RecordingSender()]
@@ -48,6 +62,12 @@ def test_broadcast_sends_the_list_to_everyone():
         assert len(data["players"]) == 3
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_broadcast_sends_the_list_to_everyone")
+
+
+# %%
 def test_a_failing_sender_does_not_stop_the_others():
     lobby = make_lobby()
     first = RecordingSender()
@@ -66,6 +86,12 @@ def test_a_failing_sender_does_not_stop_the_others():
     assert len(last.sent) == 1
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_a_failing_sender_does_not_stop_the_others")
+
+
+# %%
 def test_a_failed_send_does_not_remove_the_player():
     lobby = make_lobby()
     lobby.join("Mike", "red", RecordingSender())
@@ -80,6 +106,12 @@ def test_a_failed_send_does_not_remove_the_player():
     assert len(lobby.players) == 2
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_a_failed_send_does_not_remove_the_player")
+
+
+# %%
 def test_players_without_a_sender_are_skipped():
     lobby = make_lobby()
     sender = RecordingSender()
@@ -95,6 +127,12 @@ def test_players_without_a_sender_are_skipped():
     assert len(json.loads(sender.sent[0])["players"]) == 2
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_players_without_a_sender_are_skipped")
+
+
+# %%
 def test_broadcast_on_an_empty_lobby_does_nothing():
     lobby = make_lobby()
 
@@ -104,3 +142,8 @@ def test_broadcast_on_an_empty_lobby_does_nothing():
     print("test_lobby_broadcast.py: Broadcast finished")
 
     assert len(lobby.players) == 0
+
+
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_broadcast_on_an_empty_lobby_does_nothing")

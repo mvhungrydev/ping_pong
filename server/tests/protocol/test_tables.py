@@ -1,6 +1,15 @@
-from typing import get_args
+# %%
+# Run this cell first in the interactive window. It puts server/ on the import
+# path and loads the helper that runs a single test. pytest does not need it.
+import sys
+from pathlib import Path
 
-from app.protocol.messages import (
+_this_file = globals().get("__file__") or globals().get("__vsc_ipynb_file__")
+sys.path.insert(0, str(Path(_this_file).resolve().parents[2]))
+
+from typing import get_args  # noqa: E402
+
+from app.protocol.messages import (  # noqa: E402
     Ball,
     ClientMessage,
     Error,
@@ -16,12 +25,14 @@ from app.protocol.messages import (
     ServerMessage,
     State,
 )
+from tests.adhoc import run_test  # noqa: E402
 
 # The two protocol tables in docs/Ping Pong 1 Solution Design.md are the source
 # of truth. These tests copy each table's field names, so a model that drifts
 # from its table fails here.
 
 
+# %%
 def field_names(message_class):
     # model_json_schema uses the alias ("from"), which is what the table lists.
     # model_fields would give "from_id". "type" is not a table field.
@@ -29,6 +40,7 @@ def field_names(message_class):
     return set(message_class.model_json_schema()["properties"].keys()) - {"type"}
 
 
+# %%
 def models_by_type(union):
     # ClientMessage is Annotated[A | B | ..., Field(...)]. The first get_args
     # unwraps the Annotated, the second lists the classes in the union.
@@ -37,6 +49,8 @@ def models_by_type(union):
     # Each class has one allowed `type` value, stored as its default.
     return {cls.model_fields["type"].default: cls for cls in classes}
 
+
+# %%
 def allowed_values(message_class, field_name):
     # The table lists the allowed values for a field, which is a closed set of
     # strings or numbers. Pydantic uses Literal to enforce that, so the allowed
@@ -50,6 +64,7 @@ def allowed_values(message_class, field_name):
     return schema
 
 
+# %%
 # Client to server, copied from the table (9 messages).
 CLIENT_TABLE = {
     "hello": {"name", "color", "session_token"},
@@ -90,6 +105,7 @@ SERVER_TABLE = {
 }
 
 
+# %%
 def check_table(table, union):
     models = models_by_type(union)
     print(f"test_tables.py: Models found in the union: {sorted(models)}")
@@ -109,6 +125,7 @@ def check_table(table, union):
         )
 
 
+# %%
 def test_client_table_matches_models():
     print("test_tables.py: Checking the client table")
     count = len(CLIENT_TABLE)
@@ -116,6 +133,12 @@ def test_client_table_matches_models():
     check_table(CLIENT_TABLE, ClientMessage)
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_client_table_matches_models")
+
+
+# %%
 def test_server_table_matches_models():
     print("test_tables.py: Checking the server table")
     count = len(SERVER_TABLE)
@@ -123,6 +146,12 @@ def test_server_table_matches_models():
     check_table(SERVER_TABLE, ServerMessage)
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_server_table_matches_models")
+
+
+# %%
 # Nested shapes, which the two message tables above do not reach. Start with
 # LobbyPlayer: it is the model whose id to player_id rename slipped past.
 # The keys are the model CLASSES, not names, so field_names can read them.
@@ -164,6 +193,7 @@ NESTED_TABLE = {
 }
 
 
+# %%
 def test_nested_models_match_tables():
     print("test_tables.py: Checking the nested models")
     for model_class, expected in NESTED_TABLE.items():
@@ -175,7 +205,12 @@ def test_nested_models_match_tables():
         )
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_nested_models_match_tables")
 
+
+# %%
 # The closed sets the protocol table names. The values are copied from the DOC,
 # not from messages.py, or the test would only check the code against itself.
 # error.code is the error row of the Solution Design (12 codes).
@@ -208,6 +243,7 @@ VALUE_TABLE = {
 }
 
 
+# %%
 def test_value_sets_match_tables():
     print("test_tables.py: Checking the value sets")
     for (model_class, field_name), expected in VALUE_TABLE.items():
@@ -228,3 +264,8 @@ def test_value_sets_match_tables():
             f"{model_class.__name__}.{field_name}: allowed values differ. "
             f"Only in model: {actual - expected}. Only in table: {expected - actual}"
         )
+
+
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_value_sets_match_tables")

@@ -1,10 +1,21 @@
-import asyncio
-import json
+# %%
+# Run this cell first in the interactive window. It puts server/ on the import
+# path and loads the helper that runs a single test. pytest does not need it.
+import sys
+from pathlib import Path
 
-from app.protocol.messages import Error, InviteIncoming, Lobby, LobbyPlayer
-from app.protocol.send_message import send_message
+_this_file = globals().get("__file__") or globals().get("__vsc_ipynb_file__")
+sys.path.insert(0, str(Path(_this_file).resolve().parents[2]))
+
+import asyncio  # noqa: E402
+import json  # noqa: E402
+
+from app.protocol.messages import Error, InviteIncoming, Lobby, LobbyPlayer  # noqa: E402
+from app.protocol.send_message import send_message  # noqa: E402
+from tests.adhoc import run_test  # noqa: E402
 
 
+# %%
 class FakeWebSocket:
     """Stands in for a real WebSocket. Records what the helper sends."""
 
@@ -15,6 +26,8 @@ class FakeWebSocket:
         print(f"FakeWebSocket: recording text: {text}")
         self.sent.append(text)
 
+
+# %%
 def test_send_message_sends_error_as_json():
     print("test_send.py: Building an error message and a fake websocket")
     fake = FakeWebSocket()
@@ -33,7 +46,12 @@ def test_send_message_sends_error_as_json():
             ), f"Expected code 'bad_message', got {message_data['code']}"
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_send_message_sends_error_as_json")
 
+
+# %%
 def test_send_message_writes_from_not_from_id():
     print("test_send.py: Building an invite_incoming message")
     fake = FakeWebSocket()
@@ -53,6 +71,12 @@ def test_send_message_writes_from_not_from_id():
     ), f"Expected 'from_id' not in data, but it was present: {data}"
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_send_message_writes_from_not_from_id")
+
+
+# %%
 def test_send_message_sends_lobby_with_nested_players():
     print("test_send.py: Building a lobby message and a fake websocket")
     fake = FakeWebSocket()
@@ -81,3 +105,8 @@ def test_send_message_sends_lobby_with_nested_players():
     assert (
         first["status"] == "idle"
     ), f"Expected status 'idle', got {first['status']}"
+
+
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_send_message_sends_lobby_with_nested_players")

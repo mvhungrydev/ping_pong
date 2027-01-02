@@ -1,14 +1,26 @@
-from app.config import Config
-from app.lobby.lobby import Lobby
-from app.protocol.messages import Error, Welcome
+# %%
+# Run this cell first in the interactive window. It puts server/ on the import
+# path and loads the helper that runs a single test. pytest does not need it.
+import sys
+from pathlib import Path
+
+_this_file = globals().get("__file__") or globals().get("__vsc_ipynb_file__")
+sys.path.insert(0, str(Path(_this_file).resolve().parents[2]))
+
+from app.config import Config  # noqa: E402
+from app.lobby.lobby import Lobby  # noqa: E402
+from app.protocol.messages import Error, Welcome  # noqa: E402
+from tests.adhoc import run_test  # noqa: E402
 
 
+# %%
 def make_lobby(config=None):
     # A fresh, empty lobby for each test, so no test sees another one's players.
     # A test can pass its own Config instead of the defaults.
     return Lobby(config if config is not None else Config())
 
 
+# %%
 def test_valid_join_returns_welcome():
     lobby = make_lobby()
 
@@ -27,6 +39,12 @@ def test_valid_join_returns_welcome():
     assert result.player is not None
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_valid_join_returns_welcome")
+
+
+# %%
 def test_join_stores_the_cleaned_name_and_fixed_color():
     lobby = make_lobby()
 
@@ -39,6 +57,12 @@ def test_join_stores_the_cleaned_name_and_fixed_color():
     assert result.player.color == "red"
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_join_stores_the_cleaned_name_and_fixed_color")
+
+
+# %%
 def test_same_name_in_another_case_is_name_taken():
     lobby = make_lobby()
     lobby.join("Mike", "red")
@@ -52,6 +76,12 @@ def test_same_name_in_another_case_is_name_taken():
     assert result.player is None
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_same_name_in_another_case_is_name_taken")
+
+
+# %%
 def test_refused_join_does_not_add_the_player():
     lobby = make_lobby()
     lobby.join("Mike", "red")
@@ -64,6 +94,12 @@ def test_refused_join_does_not_add_the_player():
     assert len(lobby.players) == 1
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_refused_join_does_not_add_the_player")
+
+
+# %%
 def test_invalid_name_is_refused_and_not_added():
     lobby = make_lobby()
 
@@ -77,6 +113,12 @@ def test_invalid_name_is_refused_and_not_added():
     assert len(lobby.players) == 0
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_invalid_name_is_refused_and_not_added")
+
+
+# %%
 def test_names_that_differ_only_in_spaces_and_case_collide():
     lobby = make_lobby()
     lobby.join("Mike  V", "red")
@@ -90,6 +132,12 @@ def test_names_that_differ_only_in_spaces_and_case_collide():
     assert result.reply.code == "name_taken"
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_names_that_differ_only_in_spaces_and_case_collide")
+
+
+# %%
 def test_two_joins_get_different_ids_and_tokens():
     lobby = make_lobby()
 
@@ -103,6 +151,12 @@ def test_two_joins_get_different_ids_and_tokens():
     assert mike.player.token != ann.player.token
 
 
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_two_joins_get_different_ids_and_tokens")
+
+
+# %%
 def test_join_uses_the_config_it_is_given():
     lobby = make_lobby(Config(max_name_length=5))
 
@@ -114,3 +168,8 @@ def test_join_uses_the_config_it_is_given():
     # hard-coded to 16 inside join.
     assert isinstance(result.reply, Error)
     assert result.reply.code == "invalid_name"
+
+
+# Runs this test when the cell is run in the interactive window.
+if __name__ == "__main__":
+    run_test(_this_file, "test_join_uses_the_config_it_is_given")

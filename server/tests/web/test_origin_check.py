@@ -26,6 +26,7 @@ from tests.adhoc import run_test  # noqa: E402
 
 # %%
 def test_allowed_origin_is_accepted(client):
+    print("test_origin_check.py: This test checks that an allowed origin can connect")
     print("test_origin_check.py: Connecting with the default allowed origin")
     with client.websocket_connect("/ws"):
         # Reaching this line is the proof: the handshake was not refused.
@@ -34,11 +35,12 @@ def test_allowed_origin_is_accepted(client):
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_allowed_origin_is_accepted")
+    run_test("tests/web/test_origin_check.py", "test_allowed_origin_is_accepted")
 
 
 # %%
 def test_other_origin_is_refused(client):
+    print("test_origin_check.py: This test checks that another origin is refused")
     print("test_origin_check.py: Connecting with the origin https://evil.example")
     with pytest.raises(WebSocketDisconnect) as error:
         with client.websocket_connect(
@@ -48,16 +50,18 @@ def test_other_origin_is_refused(client):
     print(f"test_origin_check.py: Connection was refused with code {error.value.code}")
 
     # 1008 is "policy violation", the code the server closes with.
+    print(f"test_origin_check.py: Asserting if `error.value.code`: {error.value.code!r} equals 1008")
     assert error.value.code == 1008
 
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_other_origin_is_refused")
+    run_test("tests/web/test_origin_check.py", "test_other_origin_is_refused")
 
 
 # %%
 def test_look_alike_origin_is_refused(client):
+    print("test_origin_check.py: This test checks that a look-alike origin is refused")
     print("test_origin_check.py: Connecting with a look-alike origin")
     with pytest.raises(WebSocketDisconnect) as error:
         with client.websocket_connect(
@@ -67,16 +71,18 @@ def test_look_alike_origin_is_refused(client):
     print(f"test_origin_check.py: Connection was refused with code {error.value.code}")
 
     # It starts with an allowed origin, but only an exact match is accepted.
+    print(f"test_origin_check.py: Asserting if `error.value.code`: {error.value.code!r} equals 1008")
     assert error.value.code == 1008
 
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_look_alike_origin_is_refused")
+    run_test("tests/web/test_origin_check.py", "test_look_alike_origin_is_refused")
 
 
 # %%
 def test_missing_origin_header_is_refused():
+    print("test_origin_check.py: This test checks that a connection without an Origin header is refused")
     # A plain client, built here on purpose: the fixture would add the header.
     plain_client = TestClient(app)
 
@@ -86,16 +92,18 @@ def test_missing_origin_header_is_refused():
             pass
     print(f"test_origin_check.py: Connection was refused with code {error.value.code}")
 
+    print(f"test_origin_check.py: Asserting if `error.value.code`: {error.value.code!r} equals 1008")
     assert error.value.code == 1008
 
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_missing_origin_header_is_refused")
+    run_test("tests/web/test_origin_check.py", "test_missing_origin_header_is_refused")
 
 
 # %%
 def test_refused_connection_leaves_the_lobby_empty(client):
+    print("test_origin_check.py: This test checks that a refused connection leaves the lobby empty")
     print("test_origin_check.py: Attempting a connection that must be refused")
     with pytest.raises(WebSocketDisconnect):
         with client.websocket_connect(
@@ -105,16 +113,18 @@ def test_refused_connection_leaves_the_lobby_empty(client):
 
     print(f"test_origin_check.py: Players: {app.state.lobby.players}")
     # A refused connection must leave no trace in the lobby.
+    print(f"test_origin_check.py: Asserting if `len(app.state.lobby.players)`: {len(app.state.lobby.players)!r} equals 0")
     assert len(app.state.lobby.players) == 0
 
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_refused_connection_leaves_the_lobby_empty")
+    run_test("tests/web/test_origin_check.py", "test_refused_connection_leaves_the_lobby_empty")
 
 
 # %%
 def test_origin_from_the_variable_is_accepted(client):
+    print("test_origin_check.py: This test checks that an origin from ALLOWED_ORIGINS can connect")
     # The fixture in tests/web/conftest.py puts a fresh Config on the app
     # before each test, so this cannot leak into the next test.
     print("test_origin_check.py: Replacing the config: only a.example is allowed")
@@ -128,11 +138,12 @@ def test_origin_from_the_variable_is_accepted(client):
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_origin_from_the_variable_is_accepted")
+    run_test("tests/web/test_origin_check.py", "test_origin_from_the_variable_is_accepted")
 
 
 # %%
 def test_default_origin_is_refused_when_the_set_is_replaced(client):
+    print("test_origin_check.py: This test checks that the default origin is refused when the set is replaced")
     print("test_origin_check.py: Replacing the config: only a.example is allowed")
     app.state.config = Config(allowed_origins={"https://a.example"})
 
@@ -144,16 +155,18 @@ def test_default_origin_is_refused_when_the_set_is_replaced(client):
     print(f"test_origin_check.py: Connection was refused with code {error.value.code}")
 
     # The default is not special: the endpoint reads the set.
+    print(f"test_origin_check.py: Asserting if `error.value.code`: {error.value.code!r} equals 1008")
     assert error.value.code == 1008
 
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_default_origin_is_refused_when_the_set_is_replaced")
+    run_test("tests/web/test_origin_check.py", "test_default_origin_is_refused_when_the_set_is_replaced")
 
 
 # %%
 def test_preview_origin_is_refused(client):
+    print("test_origin_check.py: This test checks that a preview origin is refused")
     # Only the production site is allowed. The addresses are made up.
     app.state.config = Config(allowed_origins={"https://my-app.azurestaticapps.net"})
 
@@ -168,9 +181,10 @@ def test_preview_origin_is_refused(client):
     # Story 1.6: Static Web Apps preview environments are not allowed. This
     # passes because the match is exact; it is here to name the criterion, so
     # a pattern added later fails with a clear name.
+    print(f"test_origin_check.py: Asserting if `error.value.code`: {error.value.code!r} equals 1008")
     assert error.value.code == 1008
 
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_preview_origin_is_refused")
+    run_test("tests/web/test_origin_check.py", "test_preview_origin_is_refused")

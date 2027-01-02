@@ -20,6 +20,7 @@ from tests.adhoc import run_test  # noqa: E402
 
 # %%
 def test_next_message_after_welcome_is_the_list_with_the_joiner(client):
+    print("test_lobby_list.py: This test checks that the message after welcome is the list with the joiner")
     with client.websocket_connect("/ws") as ws:
         print("test_lobby_list.py: Sending hello as Mike")
         ws.send_json({"type": "hello", "name": "Mike", "color": "red"})
@@ -30,21 +31,26 @@ def test_next_message_after_welcome_is_the_list_with_the_joiner(client):
         after = ws.receive_json()
         print(f"test_lobby_list.py: Received the next message: {after}")
 
+        print(f'test_lobby_list.py: Asserting if `welcome["type"]`: {welcome["type"]!r} equals "welcome"')
         assert welcome["type"] == "welcome"
         # The ordering rule: the list comes right after welcome, not before.
+        print(f'test_lobby_list.py: Asserting if `after["type"]`: {after["type"]!r} equals "lobby"')
         assert after["type"] == "lobby"
         # The list includes the joiner themselves.
         ids = [entry["player_id"] for entry in after["players"]]
+
+        print(f'test_lobby_list.py: Asserting if `welcome["player_id"]`: {welcome["player_id"]!r} is in `ids`: {ids!r}')
         assert welcome["player_id"] in ids
 
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_next_message_after_welcome_is_the_list_with_the_joiner")
+    run_test("tests/web/test_lobby_list.py", "test_next_message_after_welcome_is_the_list_with_the_joiner")
 
 
 # %%
 def test_everyone_already_online_gets_the_new_list(client):
+    print("test_lobby_list.py: This test checks that everyone already online gets the new list")
     with client.websocket_connect("/ws") as a:
         with client.websocket_connect("/ws") as b:
             print("test_lobby_list.py: A sends hello as Mike")
@@ -64,21 +70,30 @@ def test_everyone_already_online_gets_the_new_list(client):
             print(f"test_lobby_list.py: B received: {b_welcome['type']}, {b_list}")
 
             # A, who was already online, is told about the new player.
+            print(f'test_lobby_list.py: Asserting if `a_next["type"]`: {a_next["type"]!r} equals "lobby"')
             assert a_next["type"] == "lobby"
+
+            print(f'test_lobby_list.py: Asserting if `len(a_next["players"])`: {len(a_next["players"])!r} equals 2')
             assert len(a_next["players"]) == 2
             # B gets welcome first and then the list, in that order.
+            print(f'test_lobby_list.py: Asserting if `b_welcome["type"]`: {b_welcome["type"]!r} equals "welcome"')
             assert b_welcome["type"] == "welcome"
+
+            print(f'test_lobby_list.py: Asserting if `b_list["type"]`: {b_list["type"]!r} equals "lobby"')
             assert b_list["type"] == "lobby"
+
+            print(f'test_lobby_list.py: Asserting if `len(b_list["players"])`: {len(b_list["players"])!r} equals 2')
             assert len(b_list["players"]) == 2
 
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_everyone_already_online_gets_the_new_list")
+    run_test("tests/web/test_lobby_list.py", "test_everyone_already_online_gets_the_new_list")
 
 
 # %%
 def test_list_entries_have_only_the_four_fields(client):
+    print("test_lobby_list.py: This test checks that list entries have only the four fields")
     with client.websocket_connect("/ws") as ws:
         print("test_lobby_list.py: Sending hello as Mike")
         ws.send_json({"type": "hello", "name": "Mike", "color": "red"})
@@ -90,16 +105,21 @@ def test_list_entries_have_only_the_four_fields(client):
         print(f"test_lobby_list.py: First entry: {entry}")
 
         # No token and no match data: only what other players may see.
+        print(
+            f'test_lobby_list.py: Asserting if `set(entry.keys())`: {set(entry.keys())!r} equals {{"player_id", "name", '
+            '"color", "status"}'
+        )
         assert set(entry.keys()) == {"player_id", "name", "color", "status"}
 
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_list_entries_have_only_the_four_fields")
+    run_test("tests/web/test_lobby_list.py", "test_list_entries_have_only_the_four_fields")
 
 
 # %%
 def test_a_refused_hello_does_not_broadcast(client):
+    print("test_lobby_list.py: This test checks that a refused hello does not broadcast")
     with client.websocket_connect("/ws") as a:
         with client.websocket_connect("/ws") as b:
             with client.websocket_connect("/ws") as c:
@@ -120,21 +140,26 @@ def test_a_refused_hello_does_not_broadcast(client):
                 a_next = a.receive_json()
                 print(f"test_lobby_list.py: A received: {a_next}")
 
+                print(f'test_lobby_list.py: Asserting if `refusal["type"]`: {refusal["type"]!r} equals "error"')
                 assert refusal["type"] == "error"
                 # If B's refusal had broadcast, A would have received an extra
                 # list first. A's next list holds exactly A and C.
+                print(f'test_lobby_list.py: Asserting if `a_next["type"]`: {a_next["type"]!r} equals "lobby"')
                 assert a_next["type"] == "lobby"
                 names = sorted(entry["name"] for entry in a_next["players"])
+
+                print(f'test_lobby_list.py: Asserting if `names`: {names!r} equals ["Cleo", "Mike"]')
                 assert names == ["Cleo", "Mike"]
 
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_a_refused_hello_does_not_broadcast")
+    run_test("tests/web/test_lobby_list.py", "test_a_refused_hello_does_not_broadcast")
 
 
 # %%
 def test_when_a_player_leaves_the_others_get_a_list_without_them(client):
+    print("test_lobby_list.py: This test checks that when a player leaves, the others get a list without them")
     # Ben is the outer block and stays. Ann is the inner block and leaves: the
     # inner block closes first, while Ben is still connected.
     with client.websocket_connect("/ws") as ben:
@@ -161,19 +186,23 @@ def test_when_a_player_leaves_the_others_get_a_list_without_them(client):
         after_leave = ben.receive_json()
         print(f"test_lobby_list.py: Ben received: {after_leave}")
 
+        print(f'test_lobby_list.py: Asserting if `after_leave["type"]`: {after_leave["type"]!r} equals "lobby"')
         assert after_leave["type"] == "lobby"
         # Only Ben is left in the list.
         names = [entry["name"] for entry in after_leave["players"]]
+
+        print(f'test_lobby_list.py: Asserting if `names`: {names!r} equals ["Ben"]')
         assert names == ["Ben"]
 
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_when_a_player_leaves_the_others_get_a_list_without_them")
+    run_test("tests/web/test_lobby_list.py", "test_when_a_player_leaves_the_others_get_a_list_without_them")
 
 
 # %%
 def test_a_connection_that_never_joined_leaving_changes_nothing(client):
+    print("test_lobby_list.py: This test checks that a connection that never joined changes nothing when it leaves")
     # Ben is the outer block and stays. The visitor and Cleo are opened inside
     # it, one after the other.
     with client.websocket_connect("/ws") as ben:
@@ -204,14 +233,17 @@ def test_a_connection_that_never_joined_leaving_changes_nothing(client):
             after = ben.receive_json()
             print(f"test_lobby_list.py: Ben received: {after}")
 
+            print(f'test_lobby_list.py: Asserting if `after["type"]`: {after["type"]!r} equals "lobby"')
             assert after["type"] == "lobby"
             names = sorted(entry["name"] for entry in after["players"])
+
+            print(f'test_lobby_list.py: Asserting if `names`: {names!r} equals ["Ben", "Cleo"]')
             assert names == ["Ben", "Cleo"]
 
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_a_connection_that_never_joined_leaving_changes_nothing")
+    run_test("tests/web/test_lobby_list.py", "test_a_connection_that_never_joined_leaving_changes_nothing")
 
 
 # %%
@@ -228,6 +260,7 @@ def say_hello(ws, name, color):
 
 # %%
 def test_four_players_each_receive_all_four_entries(client):
+    print("test_lobby_list.py: This test checks that four players each receive all four entries")
     with client.websocket_connect("/ws") as ann:
         with client.websocket_connect("/ws") as ben:
             with client.websocket_connect("/ws") as cleo:
@@ -261,19 +294,33 @@ def test_four_players_each_receive_all_four_entries(client):
                     first_ids = {entry["player_id"] for entry in ann_list["players"]}
 
                     for lobby_list in final_lists:
+                        print(
+                            f'test_lobby_list.py: Asserting if `lobby_list["type"]`: {lobby_list["type"]!r} equals '
+                            '"lobby"'
+                        )
                         assert lobby_list["type"] == "lobby"
                         names = sorted(entry["name"] for entry in lobby_list["players"])
+
+                        print(f'test_lobby_list.py: Asserting if `names`: {names!r} equals ["Ann", "Ben", "Cleo", "Dan"]')
                         assert names == ["Ann", "Ben", "Cleo", "Dan"]
                         for entry in lobby_list["players"]:
                             # Only what other players may see: no token and no
                             # match data.
+                            print(
+                                f"test_lobby_list.py: Asserting if `set(entry.keys())`: {set(entry.keys())!r} equals "
+                                '{"player_id", "name", "color", "status"}'
+                            )
                             assert set(entry.keys()) == {"player_id", "name", "color", "status"}
+
+                            print(f'test_lobby_list.py: Asserting if `entry["status"]`: {entry["status"]!r} equals "idle"')
                             assert entry["status"] == "idle"
 
                         ids = {entry["player_id"] for entry in lobby_list["players"]}
+
+                        print(f"test_lobby_list.py: Asserting if `ids`: {ids!r} equals `first_ids`: {first_ids!r}")
                         assert ids == first_ids
 
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_four_players_each_receive_all_four_entries")
+    run_test("tests/web/test_lobby_list.py", "test_four_players_each_receive_all_four_entries")

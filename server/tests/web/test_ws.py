@@ -14,6 +14,7 @@ from tests.adhoc import run_test  # noqa: E402
 
 # %%
 def test_ws_accepts_connection(client):
+    print("test_ws.py: This test checks that the /ws route accepts a connection")
     # Entering the `with` block performs the WebSocket handshake. If the server
     # accepts, the block runs; if it refuses, or the route is missing, the
     # `with` line raises WebSocketDisconnect.
@@ -26,11 +27,12 @@ def test_ws_accepts_connection(client):
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_ws_accepts_connection")
+    run_test("tests/web/test_ws.py", "test_ws_accepts_connection")
 
 
 # %%
 def test_ws_bad_json_gets_error_and_stays_open(client):
+    print("test_ws.py: This test checks that bad json gets an error and the connection stays open")
     print("test_ws.py: Connecting to /ws to send bad json")
     with client.websocket_connect("/ws") as ws:
         # send_text, not send_json: send_json would encode the data first, so
@@ -42,7 +44,11 @@ def test_ws_bad_json_gets_error_and_stays_open(client):
         print("test_ws.py: Waiting for the first reply")
         reply = ws.receive_json()
         print(f"test_ws.py: First reply: {reply}")
+
+        print(f'test_ws.py: Asserting if `reply["type"]`: {reply["type"]!r} equals "error"')
         assert reply["type"] == "error"
+
+        print(f'test_ws.py: Asserting if `reply["code"]`: {reply["code"]!r} equals "bad_message"')
         assert reply["code"] == "bad_message"
 
         # A second bad message proves the connection stayed open. If the server
@@ -53,13 +59,17 @@ def test_ws_bad_json_gets_error_and_stays_open(client):
         print("test_ws.py: Waiting for the second reply")
         reply = ws.receive_json()
         print(f"test_ws.py: Second reply: {reply}")
+
+        print(f'test_ws.py: Asserting if `reply["type"]`: {reply["type"]!r} equals "error"')
         assert reply["type"] == "error"
+
+        print(f'test_ws.py: Asserting if `reply["code"]`: {reply["code"]!r} equals "bad_message"')
         assert reply["code"] == "bad_message"
 
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_ws_bad_json_gets_error_and_stays_open")
+    run_test("tests/web/test_ws.py", "test_ws_bad_json_gets_error_and_stays_open")
 
 
 # %%
@@ -75,12 +85,17 @@ if __name__ == "__main__":
     ids=["not_json", "unknown_type", "missing_field"],
 )
 def test_ws_any_bad_input_gets_error_and_stays_open(client, bad_text):
+    print("test_ws.py: This test checks that any bad input gets an error and the connection stays open")
     print(f"test_ws.py: Sending bad input: {bad_text}")
     with client.websocket_connect("/ws") as ws:
         ws.send_text(bad_text)
         reply = ws.receive_json()
         print(f"test_ws.py: First reply: {reply}")
+
+        print(f'test_ws.py: Asserting if `reply["type"]`: {reply["type"]!r} equals "error"')
         assert reply["type"] == "error"
+
+        print(f'test_ws.py: Asserting if `reply["code"]`: {reply["code"]!r} equals "bad_message"')
         assert reply["code"] == "bad_message"
 
         # A second reply proves the connection stayed open after the first
@@ -89,10 +104,14 @@ def test_ws_any_bad_input_gets_error_and_stays_open(client, bad_text):
         ws.send_text(bad_text)
         reply = ws.receive_json()
         print(f"test_ws.py: Second reply: {reply}")
+
+        print(f'test_ws.py: Asserting if `reply["type"]`: {reply["type"]!r} equals "error"')
         assert reply["type"] == "error"
+
+        print(f'test_ws.py: Asserting if `reply["code"]`: {reply["code"]!r} equals "bad_message"')
         assert reply["code"] == "bad_message"
 
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_ws_any_bad_input_gets_error_and_stays_open")
+    run_test("tests/web/test_ws.py", "test_ws_any_bad_input_gets_error_and_stays_open")

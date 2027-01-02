@@ -38,16 +38,18 @@ from tests.adhoc import run_test  # noqa: E402
     ],
 )
 def test_clean_name_accepts_valid_names(raw, expected):
+    print("test_names.py: This test checks that a valid name is accepted and cleaned")
     print(f"test_names.py: Cleaning name: {raw!r}")
     result = clean_name(raw, 16)
     print(f"test_names.py: Cleaned name: {result!r}")
 
+    print(f"test_names.py: Asserting if `result`: {result!r} equals `expected`: {expected!r}")
     assert result == expected
 
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_clean_name_accepts_valid_names")
+    run_test("tests/lobby/test_names.py", "test_clean_name_accepts_valid_names")
 
 
 # %%
@@ -74,14 +76,16 @@ if __name__ == "__main__":
     ],
 )
 def test_clean_name_refuses_invalid_names(raw):
+    print("test_names.py: This test checks that an invalid name is refused")
     print(f"test_names.py: Cleaning invalid name: {raw!r}")
     result = clean_name(raw, 16)
     print(f"test_names.py: Cleaned name: {result!r}")
 
     # A refused name returns None, not an empty or partly cleaned string.
+    print(f"test_names.py: Asserting if `result`: {result!r} is None")
     assert result is None
 
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_clean_name_refuses_invalid_names")
+    run_test("tests/lobby/test_names.py", "test_clean_name_refuses_invalid_names")

@@ -16,20 +16,24 @@ from app.web.origins import (  # noqa: E402
 )
 from tests.adhoc import run_test  # noqa: E402
 
+DEFAULT_SET = {DEFAULT_ORIGIN}
+
 
 # %%
 def test_unset_variable_allows_only_the_default_origin():
+    print("test_origins.py: This test checks that an unset variable allows only the default origin")
     print("test_origins.py: Parsing an unset variable: None")
     result = parse_allowed_origins(None)
     print(f"test_origins.py: Allowed origins: {result}")
 
     # A forgotten variable fails safe: only the local dev server is allowed.
+    print(f"test_origins.py: Asserting if `result`: {result!r} equals `{{DEFAULT_ORIGIN}}`: { {DEFAULT_ORIGIN}!r}")
     assert result == {DEFAULT_ORIGIN}
 
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_unset_variable_allows_only_the_default_origin")
+    run_test("tests/web/test_origins.py", "test_unset_variable_allows_only_the_default_origin")
 
 
 # %%
@@ -62,20 +66,18 @@ if __name__ == "__main__":
     ],
 )
 def test_parse_allowed_origins_cleans_the_list(raw, expected):
+    print("test_origins.py: This test checks that the ALLOWED_ORIGINS list is cleaned")
     print(f"test_origins.py: Parsing the variable: {raw!r}")
     result = parse_allowed_origins(raw)
     print(f"test_origins.py: Allowed origins: {result}")
 
+    print(f"test_origins.py: Asserting if `result`: {result!r} equals `expected`: {expected!r}")
     assert result == expected
 
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_parse_allowed_origins_cleans_the_list")
-
-
-# %%
-DEFAULT_SET = {DEFAULT_ORIGIN}
+    run_test("tests/web/test_origins.py", "test_parse_allowed_origins_cleans_the_list")
 
 
 # %%
@@ -132,15 +134,17 @@ DEFAULT_SET = {DEFAULT_ORIGIN}
     ],
 )
 def test_is_origin_allowed_matches_exactly(origin, allowed, expected):
+    print("test_origins.py: This test checks that an origin must match exactly")
     print(f"test_origins.py: Checking origin: {origin!r}")
     result = is_origin_allowed(origin, allowed)
     print(f"test_origins.py: Origin allowed: {result}")
 
     # "is" and not "==": the expected values are real booleans, so a stub that
     # returns None must fail, not pass.
+    print(f"test_origins.py: Asserting if `result`: {result!r} is `expected`: {expected!r}")
     assert result is expected
 
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_is_origin_allowed_matches_exactly")
+    run_test("tests/web/test_origins.py", "test_is_origin_allowed_matches_exactly")

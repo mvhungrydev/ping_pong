@@ -21,6 +21,7 @@ def make_lobby():
 
 # %%
 def test_removing_a_player_takes_them_out_of_the_lobby():
+    print("test_lobby_remove.py: This test checks that remove takes the player out of the lobby")
     lobby = make_lobby()
     ann = lobby.join("Ann", "pink")
 
@@ -28,17 +29,25 @@ def test_removing_a_player_takes_them_out_of_the_lobby():
     lobby.remove(ann.player.id)
 
     print(f"test_lobby_remove.py: Players left: {lobby.players}")
+
+    print(
+        f"test_lobby_remove.py: Asserting if `ann.player.id`: {ann.player.id!r} is not in `lobby.players`: "
+        f"{lobby.players!r}"
+    )
     assert ann.player.id not in lobby.players
+
+    print(f"test_lobby_remove.py: Asserting if `lobby.players`: {lobby.players!r} equals {{}}")
     assert lobby.players == {}
 
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_removing_a_player_takes_them_out_of_the_lobby")
+    run_test("tests/lobby/test_lobby_remove.py", "test_removing_a_player_takes_them_out_of_the_lobby")
 
 
 # %%
 def test_removing_a_player_frees_their_name():
+    print("test_lobby_remove.py: This test checks that a removed player's name can be used again")
     lobby = make_lobby()
     first = lobby.join("Ann", "pink")
 
@@ -51,17 +60,21 @@ def test_removing_a_player_frees_their_name():
     second = lobby.join("Ann", "pink")
     print(f"test_lobby_remove.py: Second join reply: {second.reply.type}")
 
+    print(f'test_lobby_remove.py: Asserting if `second.reply.type`: {second.reply.type!r} equals "welcome"')
     assert second.reply.type == "welcome"
+
+    print(f"test_lobby_remove.py: Asserting if `second.player`: {second.player!r} is not None")
     assert second.player is not None
 
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_removing_a_player_frees_their_name")
+    run_test("tests/lobby/test_lobby_remove.py", "test_removing_a_player_frees_their_name")
 
 
 # %%
 def test_removing_one_player_leaves_the_others():
+    print("test_lobby_remove.py: This test checks that removing one player leaves the others")
     lobby = make_lobby()
     ann = lobby.join("Ann", "pink")
     ben = lobby.join("Ben", "red")
@@ -73,18 +86,22 @@ def test_removing_one_player_leaves_the_others():
     print(f"test_lobby_remove.py: Snapshot after removing Ann: {snapshot}")
 
     # Only Ann goes: Ben is still stored and still listed.
+    print(f"test_lobby_remove.py: Asserting if `ben.player.id`: {ben.player.id!r} is in `lobby.players`: {lobby.players!r}")
     assert ben.player.id in lobby.players
     names = [entry.name for entry in snapshot.players]
+
+    print(f'test_lobby_remove.py: Asserting if `names`: {names!r} equals ["Ben"]')
     assert names == ["Ben"]
 
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_removing_one_player_leaves_the_others")
+    run_test("tests/lobby/test_lobby_remove.py", "test_removing_one_player_leaves_the_others")
 
 
 # %%
 def test_removing_an_unknown_id_does_nothing():
+    print("test_lobby_remove.py: This test checks that removing an unknown id does nothing")
     lobby = make_lobby()
     ann = lobby.join("Ann", "pink")
 
@@ -94,9 +111,14 @@ def test_removing_an_unknown_id_does_nothing():
     lobby.remove("no-such-id")
 
     print(f"test_lobby_remove.py: Players left: {lobby.players}")
+
+    print(
+        f"test_lobby_remove.py: Asserting if `list(lobby.players)`: {list(lobby.players)!r} equals `[ann.player.id]`: "
+        f"{[ann.player.id]!r}"
+    )
     assert list(lobby.players) == [ann.player.id]
 
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_removing_an_unknown_id_does_nothing")
+    run_test("tests/lobby/test_lobby_remove.py", "test_removing_an_unknown_id_does_nothing")

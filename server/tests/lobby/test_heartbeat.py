@@ -18,6 +18,7 @@ if _this_file:
 from app.config import Config  # noqa: E402
 from app.lobby.heartbeat import Heartbeat  # noqa: E402
 from app.lobby.lobby import Lobby  # noqa: E402
+from tests.adhoc import run_test  # noqa: E402
 
 
 # %%
@@ -70,6 +71,7 @@ def run(coroutine: Coroutine) -> None:
 
 # %%
 def test_no_ping_before_the_interval():
+    print("test_heartbeat.py: This test checks that no ping is sent before 15 seconds")
     config = Config()
     lobby = Lobby(config)
     clock = FakeClock()
@@ -88,17 +90,18 @@ def test_no_ping_before_the_interval():
     run(heartbeat.check())
     print(f"test_heartbeat.py: Ann's sender received: {sender.sent}")
 
+    print(f"test_heartbeat.py: Asserting if `sender.sent`: {sender.sent!r} equals []")
     assert sender.sent == []
 
 
-# Runs the test when this cell is run in the interactive window, where
-# __name__ is "__main__". pytest imports the file, so it skips this.
+# Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    test_no_ping_before_the_interval()
+    run_test("tests/lobby/test_heartbeat.py", "test_no_ping_before_the_interval")
 
 
 # %%
 def test_a_ping_is_sent_at_the_interval():
+    print("test_heartbeat.py: This test checks that one ping is sent at 15 seconds")
     config = Config()
     lobby = Lobby(config)
     clock = FakeClock()
@@ -118,20 +121,25 @@ def test_a_ping_is_sent_at_the_interval():
     run(heartbeat.check())
     print(f"test_heartbeat.py: Ann's sender received: {sender.sent}")
 
+    print(f"test_heartbeat.py: Asserting if `len(sender.sent)`: {len(sender.sent)!r} equals 1")
     assert len(sender.sent) == 1
     # Parse the text instead of comparing the raw string, so the test still
     # passes when check() later builds the ping with send_message.
+    print(
+        f'test_heartbeat.py: Asserting if `json.loads(sender.sent[0])["type"]`: {json.loads(sender.sent[0])["type"]!r} '
+        'equals "ping"'
+    )
     assert json.loads(sender.sent[0])["type"] == "ping"
 
 
-# Runs the test when this cell is run in the interactive window, where
-# __name__ is "__main__". pytest imports the file, so it skips this.
+# Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    test_a_ping_is_sent_at_the_interval()
+    run_test("tests/lobby/test_heartbeat.py", "test_a_ping_is_sent_at_the_interval")
 
 
 # %%
 def test_only_one_ping_per_interval():
+    print("test_heartbeat.py: This test checks that only one ping is sent per interval")
     config = Config()
     lobby = Lobby(config)
     clock = FakeClock()
@@ -147,6 +155,8 @@ def test_only_one_ping_per_interval():
     print("test_heartbeat.py: Checking at 15 seconds")
     run(heartbeat.check())
     print(f"test_heartbeat.py: Ann's sender received: {sender.sent}")
+
+    print(f"test_heartbeat.py: Asserting if `len(sender.sent)`: {len(sender.sent)!r} equals 1")
     assert len(sender.sent) == 1
 
     # 5 s after the ping: the next one is not due for another 10 s.
@@ -154,6 +164,8 @@ def test_only_one_ping_per_interval():
     print("test_heartbeat.py: Checking at 20 seconds")
     run(heartbeat.check())
     print(f"test_heartbeat.py: Ann's sender received: {sender.sent}")
+
+    print(f"test_heartbeat.py: Asserting if `len(sender.sent)`: {len(sender.sent)!r} equals 1")
     assert len(sender.sent) == 1
 
     # 29.9 s is the last moment before the silent rule (30 s) would drop Ann,
@@ -163,10 +175,11 @@ def test_only_one_ping_per_interval():
     print("test_heartbeat.py: Checking at 29.9 seconds")
     run(heartbeat.check())
     print(f"test_heartbeat.py: Ann's sender received: {sender.sent}")
+
+    print(f"test_heartbeat.py: Asserting if `len(sender.sent)`: {len(sender.sent)!r} equals 1")
     assert len(sender.sent) == 1
 
 
-# Runs the test when this cell is run in the interactive window, where
-# __name__ is "__main__". pytest imports the file, so it skips this.
+# Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    test_only_one_ping_per_interval()
+    run_test("tests/lobby/test_heartbeat.py", "test_only_one_ping_per_interval")

@@ -45,6 +45,7 @@ def make_lobby():
 
 # %%
 def test_broadcast_sends_the_list_to_everyone():
+    print("test_lobby_broadcast.py: This test checks that broadcast sends the lobby list to everyone")
     lobby = make_lobby()
     senders = [RecordingSender(), RecordingSender(), RecordingSender()]
     for name, sender in zip(["Mike", "Ann", "Bob"], senders, strict=True):
@@ -55,20 +56,26 @@ def test_broadcast_sends_the_list_to_everyone():
 
     for sender in senders:
         # Exactly one message each, and it is the full list.
+        print(f"test_lobby_broadcast.py: Asserting if `len(sender.sent)`: {len(sender.sent)!r} equals 1")
         assert len(sender.sent) == 1
         data = json.loads(sender.sent[0])
         print(f"test_lobby_broadcast.py: A player received: {data}")
+
+        print(f'test_lobby_broadcast.py: Asserting if `data["type"]`: {data["type"]!r} equals "lobby"')
         assert data["type"] == "lobby"
+
+        print(f'test_lobby_broadcast.py: Asserting if `len(data["players"])`: {len(data["players"])!r} equals 3')
         assert len(data["players"]) == 3
 
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_broadcast_sends_the_list_to_everyone")
+    run_test("tests/lobby/test_lobby_broadcast.py", "test_broadcast_sends_the_list_to_everyone")
 
 
 # %%
 def test_a_failing_sender_does_not_stop_the_others():
+    print("test_lobby_broadcast.py: This test checks that one failing sender does not stop the others")
     lobby = make_lobby()
     first = RecordingSender()
     last = RecordingSender()
@@ -82,17 +89,21 @@ def test_a_failing_sender_does_not_stop_the_others():
 
     # The dead socket is in the middle, so both players around it must still
     # have received the list.
+    print(f"test_lobby_broadcast.py: Asserting if `len(first.sent)`: {len(first.sent)!r} equals 1")
     assert len(first.sent) == 1
+
+    print(f"test_lobby_broadcast.py: Asserting if `len(last.sent)`: {len(last.sent)!r} equals 1")
     assert len(last.sent) == 1
 
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_a_failing_sender_does_not_stop_the_others")
+    run_test("tests/lobby/test_lobby_broadcast.py", "test_a_failing_sender_does_not_stop_the_others")
 
 
 # %%
 def test_a_failed_send_does_not_remove_the_player():
+    print("test_lobby_broadcast.py: This test checks that a failed send does not remove the player")
     lobby = make_lobby()
     lobby.join("Mike", "red", RecordingSender())
     lobby.join("Ann", "pink", FailingSender())
@@ -103,16 +114,18 @@ def test_a_failed_send_does_not_remove_the_player():
 
     # Removal belongs to the disconnect path (story 1.4 step 4), where the dead
     # socket's own receive loop ends. Broadcasting must not remove anyone.
+    print(f"test_lobby_broadcast.py: Asserting if `len(lobby.players)`: {len(lobby.players)!r} equals 2")
     assert len(lobby.players) == 2
 
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_a_failed_send_does_not_remove_the_player")
+    run_test("tests/lobby/test_lobby_broadcast.py", "test_a_failed_send_does_not_remove_the_player")
 
 
 # %%
 def test_players_without_a_sender_are_skipped():
+    print("test_lobby_broadcast.py: This test checks that players without a sender are skipped")
     lobby = make_lobby()
     sender = RecordingSender()
     lobby.join("Mike", "red", sender)
@@ -123,17 +136,24 @@ def test_players_without_a_sender_are_skipped():
     asyncio.run(lobby.broadcast())
 
     # Mike still gets a list that includes both players.
+    print(f"test_lobby_broadcast.py: Asserting if `len(sender.sent)`: {len(sender.sent)!r} equals 1")
     assert len(sender.sent) == 1
+
+    print(
+        'test_lobby_broadcast.py: Asserting if `len(json.loads(sender.sent[0])["players"])`: '
+        f"{len(json.loads(sender.sent[0])["players"])!r} equals 2"
+    )
     assert len(json.loads(sender.sent[0])["players"]) == 2
 
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_players_without_a_sender_are_skipped")
+    run_test("tests/lobby/test_lobby_broadcast.py", "test_players_without_a_sender_are_skipped")
 
 
 # %%
 def test_broadcast_on_an_empty_lobby_does_nothing():
+    print("test_lobby_broadcast.py: This test checks that broadcast on an empty lobby does nothing")
     lobby = make_lobby()
 
     print("test_lobby_broadcast.py: Broadcasting to an empty lobby")
@@ -141,9 +161,10 @@ def test_broadcast_on_an_empty_lobby_does_nothing():
     asyncio.run(lobby.broadcast())
     print("test_lobby_broadcast.py: Broadcast finished")
 
+    print(f"test_lobby_broadcast.py: Asserting if `len(lobby.players)`: {len(lobby.players)!r} equals 0")
     assert len(lobby.players) == 0
 
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_broadcast_on_an_empty_lobby_does_nothing")
+    run_test("tests/lobby/test_lobby_broadcast.py", "test_broadcast_on_an_empty_lobby_does_nothing")

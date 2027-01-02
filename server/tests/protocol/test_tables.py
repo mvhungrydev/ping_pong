@@ -111,6 +111,7 @@ def check_table(table, union):
     print(f"test_tables.py: Models found in the union: {sorted(models)}")
 
     # Same set of types on both sides: catches a missing or an extra class.
+    print(f"test_tables.py: Asserting if `set(models)`: {set(models)!r} equals `set(table)`: {set(table)!r}")
     assert set(models) == set(table), (
         f"Types differ. Only in models: {set(models) - set(table)}. "
         f"Only in table: {set(table) - set(models)}"
@@ -119,6 +120,8 @@ def check_table(table, union):
     for message_type, expected in table.items():
         actual = field_names(models[message_type])
         print(f"test_tables.py: Checking {message_type}: {sorted(actual)}")
+
+        print(f"test_tables.py: Asserting if `actual`: {actual!r} equals `expected`: {expected!r}")
         assert actual == expected, (
             f"{message_type}: fields differ. "
             f"Only in model: {actual - expected}. Only in table: {expected - actual}"
@@ -127,28 +130,34 @@ def check_table(table, union):
 
 # %%
 def test_client_table_matches_models():
+    print("test_tables.py: This test checks that the client protocol table matches the models")
     print("test_tables.py: Checking the client table")
     count = len(CLIENT_TABLE)
+
+    print(f"test_tables.py: Asserting if `count`: {count!r} equals 9")
     assert count == 9, f"Expected 9 client messages, got {count}"
     check_table(CLIENT_TABLE, ClientMessage)
 
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_client_table_matches_models")
+    run_test("tests/protocol/test_tables.py", "test_client_table_matches_models")
 
 
 # %%
 def test_server_table_matches_models():
+    print("test_tables.py: This test checks that the server protocol table matches the models")
     print("test_tables.py: Checking the server table")
     count = len(SERVER_TABLE)
+
+    print(f"test_tables.py: Asserting if `count`: {count!r} equals 15")
     assert count == 15, f"Expected 15 server messages, got {count}"
     check_table(SERVER_TABLE, ServerMessage)
 
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_server_table_matches_models")
+    run_test("tests/protocol/test_tables.py", "test_server_table_matches_models")
 
 
 # %%
@@ -195,10 +204,13 @@ NESTED_TABLE = {
 
 # %%
 def test_nested_models_match_tables():
+    print("test_tables.py: This test checks that the nested shapes match the models")
     print("test_tables.py: Checking the nested models")
     for model_class, expected in NESTED_TABLE.items():
         print(f"test_tables.py: Checking {model_class.__name__}")
         actual = field_names(model_class)
+
+        print(f"test_tables.py: Asserting if `actual`: {actual!r} equals `expected`: {expected!r}")
         assert actual == expected, (
             f"{model_class.__name__}: fields differ. "
             f"Only in model: {actual - expected}. Only in table: {expected - actual}"
@@ -207,7 +219,7 @@ def test_nested_models_match_tables():
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_nested_models_match_tables")
+    run_test("tests/protocol/test_tables.py", "test_nested_models_match_tables")
 
 
 # %%
@@ -245,6 +257,7 @@ VALUE_TABLE = {
 
 # %%
 def test_value_sets_match_tables():
+    print("test_tables.py: This test checks that the value sets match the models")
     print("test_tables.py: Checking the value sets")
     for (model_class, field_name), expected in VALUE_TABLE.items():
         print(
@@ -260,6 +273,8 @@ def test_value_sets_match_tables():
             f"Actual values for model {model_class.__name__} : "
             f"FieldName {field_name}: Actual {actual}"
         )
+
+        print(f"test_tables.py: Asserting if `actual`: {actual!r} equals `expected`: {expected!r}")
         assert actual == expected, (
             f"{model_class.__name__}.{field_name}: allowed values differ. "
             f"Only in model: {actual - expected}. Only in table: {expected - actual}"
@@ -268,4 +283,4 @@ def test_value_sets_match_tables():
 
 # Runs this test when the cell is run in the interactive window.
 if __name__ == "__main__":
-    run_test(_this_file, "test_value_sets_match_tables")
+    run_test("tests/protocol/test_tables.py", "test_value_sets_match_tables")

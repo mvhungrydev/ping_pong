@@ -64,6 +64,7 @@ def test_parse_text_that_is_not_json_raises_bad_message():
 
     # The test passes only if BadMessage is raised inside the block. If nothing
     # is raised, or a different exception is, the test fails.
+    print(f"test_parse.py: Asserting if parsing `text`: {text} raises BadMessage")
     with pytest.raises(BadMessage):
         parse_client_message(text)
 
@@ -85,6 +86,7 @@ def test_parse_unknown_type_raises_bad_message():
     text = '{"type": "zzz"}'
     print(f"test_parse.py: Parsing bad text: {text}")
 
+    print(f"test_parse.py: Asserting if parsing `text`: {text} raises BadMessage")
     with pytest.raises(BadMessage):
         parse_client_message(text)
 
@@ -106,6 +108,7 @@ def test_parse_missing_field_raises_bad_message():
     text = '{"type": "hello", "color": "red"}'
     print(f"test_parse.py: Parsing bad text: {text}")
 
+    print(f"test_parse.py: Asserting if parsing `text`: {text} raises BadMessage")
     with pytest.raises(BadMessage):
         parse_client_message(text)
 
@@ -129,6 +132,7 @@ def test_parse_wrong_value_raises_bad_message():
     text = '{"type": "move", "dir": 2}'
     print(f"test_parse.py: Parsing bad text: {text}")
 
+    print(f"test_parse.py: Asserting if parsing `text`: {text} raises BadMessage")
     with pytest.raises(BadMessage):
         parse_client_message(text)
 
@@ -261,6 +265,7 @@ def test_parse_move_dir_that_is_not_an_integer_raises_bad_message(dir_json):
     # Why this matters: true, false and 1.0 look like 1, 0 and 1 to Python, but
     # a real client only ever sends integers, so anything else is a buggy or
     # hostile client.
+    print(f"test_parse.py: Asserting if parsing `text`: {text} raises BadMessage")
     with pytest.raises(BadMessage):
         parse_client_message(text)
 
@@ -326,6 +331,7 @@ def test_parse_hello_with_non_string_color_raises_bad_message():
     text = '{"type": "hello", "name": "Mike", "color": 5}'
 
     print(f"test_parse.py: Parsing bad text: {text}")
+    print(f"test_parse.py: Asserting if parsing `text`: {text} raises BadMessage")
     with pytest.raises(BadMessage):
         parse_client_message(text)
 

@@ -39,7 +39,7 @@ def test_next_message_after_welcome_is_the_list_with_the_joiner(client):
         # The list includes the joiner themselves.
         ids = [entry["player_id"] for entry in after["players"]]
 
-        print(f'test_lobby_list.py: Asserting if `welcome["player_id"]`: {welcome["player_id"]!r} is in `ids`: {ids!r}')
+        print(f'test_lobby_list.py: Asserting if `welcome["player_id"]`: {welcome["player_id"]!r} is in the `ids`: {ids!r}')
         assert welcome["player_id"] in ids
 
 

@@ -31,7 +31,7 @@ def test_removing_a_player_takes_them_out_of_the_lobby():
     print(f"test_lobby_remove.py: Players left: {lobby.players}")
 
     print(
-        f"test_lobby_remove.py: Asserting if `ann.player.id`: {ann.player.id!r} is not in `lobby.players`: "
+        f"test_lobby_remove.py: Asserting if `ann.player.id`: {ann.player.id!r} is not in the `lobby.players`: "
         f"{lobby.players!r}"
     )
     assert ann.player.id not in lobby.players
@@ -86,7 +86,7 @@ def test_removing_one_player_leaves_the_others():
     print(f"test_lobby_remove.py: Snapshot after removing Ann: {snapshot}")
 
     # Only Ann goes: Ben is still stored and still listed.
-    print(f"test_lobby_remove.py: Asserting if `ben.player.id`: {ben.player.id!r} is in `lobby.players`: {lobby.players!r}")
+    print(f"test_lobby_remove.py: Asserting if `ben.player.id`: {ben.player.id!r} is in the `lobby.players`: {lobby.players!r}")
     assert ben.player.id in lobby.players
     names = [entry.name for entry in snapshot.players]
 

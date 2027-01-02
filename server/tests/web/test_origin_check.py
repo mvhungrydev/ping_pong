@@ -13,6 +13,7 @@ from starlette.websockets import WebSocketDisconnect  # noqa: E402
 
 from app.config import Config  # noqa: E402
 from app.main import app  # noqa: E402
+from app.web.origins import DEFAULT_ORIGIN  # noqa: E402
 from tests.adhoc import run_test  # noqa: E402
 
 # How a refusal looks from a test: when the server closes the socket BEFORE
@@ -42,6 +43,7 @@ if __name__ == "__main__":
 def test_other_origin_is_refused(client):
     print("test_origin_check.py: This test checks that another origin is refused")
     print("test_origin_check.py: Connecting with the origin https://evil.example")
+    print("test_origin_check.py: Asserting if connecting with the origin https://evil.example raises WebSocketDisconnect")
     with pytest.raises(WebSocketDisconnect) as error:
         with client.websocket_connect(
             "/ws", headers={"origin": "https://evil.example"}
@@ -63,6 +65,10 @@ if __name__ == "__main__":
 def test_look_alike_origin_is_refused(client):
     print("test_origin_check.py: This test checks that a look-alike origin is refused")
     print("test_origin_check.py: Connecting with a look-alike origin")
+    print(
+        "test_origin_check.py: Asserting if connecting with the origin http://localhost:5173.evil.com "
+        "raises WebSocketDisconnect"
+    )
     with pytest.raises(WebSocketDisconnect) as error:
         with client.websocket_connect(
             "/ws", headers={"origin": "http://localhost:5173.evil.com"}
@@ -87,6 +93,7 @@ def test_missing_origin_header_is_refused():
     plain_client = TestClient(app)
 
     print("test_origin_check.py: Connecting with no Origin header")
+    print("test_origin_check.py: Asserting if connecting with no Origin header raises WebSocketDisconnect")
     with pytest.raises(WebSocketDisconnect) as error:
         with plain_client.websocket_connect("/ws"):
             pass
@@ -105,6 +112,7 @@ if __name__ == "__main__":
 def test_refused_connection_leaves_the_lobby_empty(client):
     print("test_origin_check.py: This test checks that a refused connection leaves the lobby empty")
     print("test_origin_check.py: Attempting a connection that must be refused")
+    print("test_origin_check.py: Asserting if connecting with the origin https://evil.example raises WebSocketDisconnect")
     with pytest.raises(WebSocketDisconnect):
         with client.websocket_connect(
             "/ws", headers={"origin": "https://evil.example"}
@@ -149,6 +157,7 @@ def test_default_origin_is_refused_when_the_set_is_replaced(client):
 
     # The fixture's default origin is localhost, which is no longer in the set.
     print("test_origin_check.py: Connecting with the default origin")
+    print(f"test_origin_check.py: Asserting if connecting with the default origin {DEFAULT_ORIGIN} raises WebSocketDisconnect")
     with pytest.raises(WebSocketDisconnect) as error:
         with client.websocket_connect("/ws"):
             pass
@@ -171,6 +180,10 @@ def test_preview_origin_is_refused(client):
     app.state.config = Config(allowed_origins={"https://my-app.azurestaticapps.net"})
 
     print("test_origin_check.py: Connecting with a preview environment origin")
+    print(
+        "test_origin_check.py: Asserting if connecting with the origin https://my-app-5.eastus2.azurestaticapps.net "
+        "raises WebSocketDisconnect"
+    )
     with pytest.raises(WebSocketDisconnect) as error:
         with client.websocket_connect(
             "/ws", headers={"origin": "https://my-app-5.eastus2.azurestaticapps.net"}

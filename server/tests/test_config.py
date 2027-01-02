@@ -48,7 +48,7 @@ def test_config_palette_has_the_six_colors():
     print(f"test_config.py: Asserting if `len(config.palette)`: {len(config.palette)!r} equals 6")
     assert len(config.palette) == 6
 
-    print(f'test_config.py: Asserting if "red" is in `config.palette`: {config.palette!r}')
+    print(f'test_config.py: Asserting if "red" is in the `config.palette`: {config.palette!r}')
     assert "red" in config.palette
     # A repeated entry would make the palette look right by count but wrong.
     print(

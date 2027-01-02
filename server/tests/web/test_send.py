@@ -76,7 +76,7 @@ def test_send_message_writes_from_not_from_id():
     ), f"Expected 'from' to be 'abc', got {data['from']}"
     # The comma goes AFTER the closing parenthesis. Inside it, this would be a
     # tuple, which is always true, and the assert could never fail.
-    print(f'test_send.py: Asserting if "from_id" is not in `data`: {data!r}')
+    print(f'test_send.py: Asserting if "from_id" is not in the `data`: {data!r}')
     assert (
         "from_id" not in data
     ), f"Expected 'from_id' not in data, but it was present: {data}"

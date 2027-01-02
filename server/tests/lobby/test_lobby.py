@@ -48,18 +48,18 @@ def test_valid_join_returns_welcome():
     # This is a fresh join, not a resumed seat.
 
     print(
-        f"test_lobby.py: Asserting if `result.reply.resumed' {result.reply.resumed} is False"
+        f"test_lobby.py: Asserting if `result.reply.resumed` {result.reply.resumed} is False"
     )
     assert result.reply.resumed is False
     # The rules come from the config, not from numbers typed into join.
 
     print(
-        f"test_lobby.py: Asserting if 'result.reply.rules.points_to_win': {result.reply.rules.points_to_win} equals 11"
+        f"test_lobby.py: Asserting if `result.reply.rules.points_to_win`: {result.reply.rules.points_to_win} equals 11"
     )
     assert result.reply.rules.points_to_win == 11
 
     print(
-        f"test_lobby.py: Asserting if 'result.reply.rules.win_margin': {result.reply.rules.win_margin} equals 2"
+        f"test_lobby.py: Asserting if `result.reply.rules.win_margin`: {result.reply.rules.win_margin} equals 2"
     )
     assert result.reply.rules.win_margin == 2
 

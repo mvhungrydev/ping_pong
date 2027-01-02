@@ -112,7 +112,7 @@ def test_snapshot_does_not_contain_the_session_token():
 
     # A client may only receive what snapshot() chooses to copy, and the token
     # is a secret.
-    print(f"test_lobby_snapshot.py: Asserting if `mike.player.token not in text`: {mike.player.token not in text}")
+    print(f"test_lobby_snapshot.py: Asserting if `mike.player.token` (hidden) is not in the `text`: {text}")
     assert mike.player.token not in text
 
 

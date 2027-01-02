@@ -49,10 +49,10 @@ def test_player_repr_shows_name_and_hides_token():
     text = repr(player)
     print(f"test_player.py: Repr is: {text}")
 
-    print(f'test_player.py: Asserting if "Mike" is in `text`: {text!r}')
+    print(f'test_player.py: Asserting if "Mike" is in the `text`: {text!r}')
     assert "Mike" in text
     # The token is a secret, so it must never end up in printed output.
-    print(f'test_player.py: Asserting if `"secret-token" not in text`: {"secret-token" not in text}')
+    print(f'test_player.py: Asserting if "secret-token" is not in the `text`: {text!r}')
     assert "secret-token" not in text
 
 

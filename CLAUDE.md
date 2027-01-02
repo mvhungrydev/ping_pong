@@ -43,7 +43,7 @@ recently gave him. A typo such as `rpmc` or `pmpc` means `rmpc`.
 | `rmc` | Review his code: bugs first, then style and ruff, then what is good. Do not edit it. |
 | `cmc` | Commit his changes. Check ruff and pytest first and say if either fails. Separate commits for code and for docs when both changed. Do not add a Co-Authored-By or any attribution line. After committing, show the full commit message in the chat reply. Never push. |
 | `umtc` | Update his tracker and context: tick the finished boxes in the current story file (only what is verified, after a fresh pytest and ruff run), tick the story in `docs/stories/README.md` once it is done, and refresh "Where we are" below. Do not commit. |
-| `pm-comments` | Not defined yet. Ask him what it should do, then write it here. |
+| `pm-comments` | Add comments to existing code explaining WHY each non-obvious line or block is there, and correct comments that are wrong. Do not change any code. With no target, the file he is working in. |
 
 ## Layout
 

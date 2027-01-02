@@ -113,10 +113,11 @@ timeout). When running such tests yourself, wrap them in
   is clear: `self.players: dict[str, Player] = {}`, `self.player: Player | None
   = player`. Use `X | None` when a value can be missing, and the protocol types
   `Color` and `PlayerStatus` where they fit. The sample-value comment stays to
-  the right. Left un-hinted on purpose: `Player.sender` and the `websocket`
-  parameter of `send_message` (a real WebSocket or a test fake; would need a
-  `Protocol`), and route functions (FastAPI reads a `->` on a route as a
-  response model).
+  the right. A connection is typed as `Sender` (`app/protocol/sender.py`), a
+  `Protocol` that both FastAPI's WebSocket and the test fakes fit. Give a
+  variable read from `app.state` a hint (`lobby: Lobby = ...`), or hovering
+  shows nothing. Route functions get no `->` (FastAPI reads it as a response
+  model).
 - Imports are absolute from `app` (`from app.web.health import router`).
 - `/health` is a plain `def`; WebSocket handlers are `async def`.
 - `.venv/`, caches and `.DS_Store` are gitignored. No secrets in the repo.
